@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Dalamud.Game;
 using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Game.Text.SeStringHandling.Payloads;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
@@ -82,10 +83,11 @@ public unsafe class AdditionalItemInfo : TooltipTweaks.SubTweak {
                     if (r.RowId == 0 || string.IsNullOrEmpty(r.Value.CraftType.Value.Name.ExtractText())) continue;
                     var cj = Service.Data.Excel.GetSheet<ClassJob>().GetRow(8 + i);
                     j.Add(r.Value.CraftType.Value.Name.ExtractText());
-                    c.Add(cj.Abbreviation.ExtractText());
+                    // 台服的英文簡稱看不懂；製作類型名（木工、鍛造…）本來就短，直接當簡稱用。
+                    c.Add(Service.ClientState.ClientLanguage == ClientLanguage.TraditionalChinese ? r.Value.CraftType.Value.Name.ExtractText() : cj.Abbreviation.ExtractText());
                 }
 
-                str.AppendLine(j.Count == 8 ? $"Craftable - All" : j.Count >= 4 ? $"Craftable - {string.Join(",", c)}" : $"Craftable - {string.Join(", ", j)}");
+                str.AppendLine(j.Count == 8 ? Loc.T("Craftable - All") : Loc.T("Craftable - {0}", j.Count >= 4 ? string.Join(",", c) : string.Join(", ", j)));
             }
         }
         

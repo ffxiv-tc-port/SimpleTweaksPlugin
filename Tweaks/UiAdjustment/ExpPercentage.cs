@@ -88,7 +88,7 @@ public unsafe class ExpPercentage : UiAdjustments.SubTweak {
                 var classJob = Service.Data.Excel.GetSheet<ClassJob>().GetRowOrDefault((uint)numberArray->IntArray[26]);
                 if (classJob != null) {
                     str.Payloads.Clear();
-                    str.Append(classJob.Value.Abbreviation.ExtractText());
+                    str.Append(Service.ClientState.ClientLanguage == ClientLanguage.TraditionalChinese ? classJob.Value.Name.ExtractText() : classJob.Value.Abbreviation.ExtractText());
 
                     var levelIcon = Service.ClientState.ClientLanguage switch {
                         ClientLanguage.French => SeIconChar.LevelFr,

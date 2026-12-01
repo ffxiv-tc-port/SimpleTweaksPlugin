@@ -3167,6 +3167,14 @@
     "message": "可合成的樂譜",
     "description": "UI text: Craftable Orchestrion Rolls"
   },
+  "Text / Craftable - All": {
+    "message": "可製作 - 全部職業",
+    "description": "UI text: Craftable - All"
+  },
+  "Text / Craftable - {0}": {
+    "message": "可製作 - {0}",
+    "description": "UI text: Craftable - {0}"
+  },
   "Text /     {0} (Acquired: {1})": {
     "message": "    {0}（已獲得：{1}）",
     "description": "UI text:     {0} (Acquired: {1})"
