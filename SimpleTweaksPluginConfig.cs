@@ -45,6 +45,7 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
     public Dictionary<string, string> CustomizedCommands = new();
     public Dictionary<string, List<string>> DisabledCommandAlias = new();
 
+    // Ko-fi 按鈕已移除，不再有作用；保留欄位讓舊設定檔照常讀寫。
     public bool HideKofi;
     public bool ShowExperimentalTweaks;
     public bool? DisableAutoOpen = null;
@@ -327,9 +328,9 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
         
         var changed = false;
 
-        var showbutton = plugin.ErrorList.Count != 0 || Changelog.HasNewChangelog || !HideKofi;
-        var buttonText = plugin.ErrorList.Count > 0 ? Loc.T("{0} Errors Detected", plugin.ErrorList.Count) : Changelog.HasNewChangelog ? Loc.T("New Changelog Available") : Loc.T("Support on Ko-fi");
-        var buttonColor = (uint) (plugin.ErrorList.Count > 0 ? 0x000000FF : Changelog.HasNewChangelog ? 0x0011AA05 : 0x005E5BFF);
+        var showbutton = plugin.ErrorList.Count != 0 || Changelog.HasNewChangelog;
+        var buttonText = plugin.ErrorList.Count > 0 ? Loc.T("{0} Errors Detected", plugin.ErrorList.Count) : Loc.T("New Changelog Available");
+        var buttonColor = (uint) (plugin.ErrorList.Count > 0 ? 0x000000FF : 0x0011AA05);
             
         if (showbutton) {
             ImGui.SetNextItemWidth(-(ImGui.CalcTextSize(buttonText).X + ImGui.GetStyle().FramePadding.X * 2 + ImGui.GetStyle().ItemSpacing.X));
@@ -346,9 +347,7 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
             ImGui.PushStyleColor(ImGuiCol.ButtonHovered, 0xAA000000 | buttonColor);
 
             if (ImGui.Button(buttonText, new Vector2(-1, ImGui.GetItemRectSize().Y))) {
-                if (plugin.ErrorList.Count == 0 && !Changelog.HasNewChangelog) {
-                    Common.OpenBrowser("https://ko-fi.com/Caraxi");
-                } else if (Changelog.HasNewChangelog) {
+                if (Changelog.HasNewChangelog) {
                     plugin.ChangelogWindow.IsOpen = true;
                 } else  {
                     plugin.ShowErrorWindow = true;
@@ -527,9 +526,6 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
                             
                             ImGui.EndCombo();
                         }
-                        
-                        ImGui.Separator();
-                        if (ImGui.Checkbox(Loc.Localize("General Options / Hide KoFi", "Hide Ko-fi link."), ref HideKofi)) Save();
                         ImGui.Unindent();
                     }
                     ImGui.Separator();

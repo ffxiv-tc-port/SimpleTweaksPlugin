@@ -743,10 +743,6 @@
     "message": "Formatting Culture",
     "description": "General Options / Formatting Culture - Formatting Culture"
   },
-  "General Options / Hide KoFi": {
-    "message": "Hide Ko-fi link.",
-    "description": "General Options / Hide KoFi - Hide Ko-fi link."
-  },
   "General Options / Language": {
     "message": "Language",
     "description": "General Options / Language - Language"

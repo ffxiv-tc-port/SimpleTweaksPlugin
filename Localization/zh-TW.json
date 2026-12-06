@@ -743,10 +743,6 @@
     "message": "格式化地區設定",
     "description": "General Options / Formatting Culture - Formatting Culture"
   },
-  "General Options / Hide KoFi": {
-    "message": "隱藏 Ko-fi 連結。",
-    "description": "General Options / Hide KoFi - Hide Ko-fi link."
-  },
   "General Options / Language": {
     "message": "語言",
     "description": "General Options / Language - Language"
@@ -2610,10 +2606,6 @@
   "Text / New Changelog Available": {
     "message": "有新的更新日誌",
     "description": "UI text: New Changelog Available"
-  },
-  "Text / Support on Ko-fi": {
-    "message": "在 Ko-fi 支持作者",
-    "description": "UI text: Support on Ko-fi"
   },
   "Text / Search...": {
     "message": "搜尋…",
