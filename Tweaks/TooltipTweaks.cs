@@ -4,6 +4,7 @@ using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Memory;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
+using FFXIVClientStructs.FFXIV.Component.Exd;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using SimpleTweaksPlugin.TweakSystem;
 using SimpleTweaksPlugin.Utility;
@@ -85,11 +86,14 @@ public unsafe class TooltipTweaks : SubTweakManager<TooltipTweaks.SubTweak> {
     protected override void Enable() {
         if (!Ready) return;
         
-        itemHoveredHook ??= Common.Hook<ItemHoveredDelegate>("E8 ?? ?? ?? ?? 84 C0 0F 84 ?? ?? ?? ?? 48 89 9C 24 ?? ?? ?? ?? 4C 89 A4 24", ItemHoveredDetour);
-        actionTooltipHook ??= Common.Hook<ActionTooltipDelegate>("48 89 5C 24 ?? 55 56 57 41 54 41 56 48 83 EC 30 48 8B 9A", ActionTooltipDetour);
-        generateItemTooltipHook ??= Common.Hook<GenerateItemTooltip>("48 89 5C 24 ?? 55 56 57 41 54 41 55 41 56 41 57 48 83 EC ?? 48 8B 42 ?? 4C 8B EA", GenerateItemTooltipDetour);
-        generateActionTooltipHook ??= Common.Hook<GenerateActionTooltip>("E8 ?? ?? ?? ?? 48 8B 43 28 48 8B AF", GenerateActionTooltipDetour);
-        getItemRowHook ??= Common.Hook<GetItemRowDelegate>("E8 ?? ?? ?? ?? 4C 8B F8 48 85 C0 0F 84 ?? ?? ?? ?? 48 8B D0 48 8D 0D", GetItemRowDetour);
+        if (!hooksResolved) {
+            hooksResolved = true;
+            itemHoveredHook = TryHook<ItemHoveredDelegate>("E8 ?? ?? ?? ?? 84 C0 0F 84 ?? ?? ?? ?? 48 89 9C 24 ?? ?? ?? ?? 4C 89 A4 24", ItemHoveredDetour, "滑過的品項（收藏品獎勵、精確耐久度、魔晶石數值、Logos、陳舊樂譜、套裝／抽獎品打勾）");
+            actionTooltipHook = TryHook<ActionTooltipDelegate>("48 89 5C 24 ?? 55 56 57 41 54 41 56 48 83 EC 30 48 8B 9A", ActionTooltipDetour, "技能提示（顯示 ID）");
+            generateItemTooltipHook = TryHook<GenerateItemTooltip>("48 89 5C 24 ?? 55 56 57 41 54 41 55 41 56 41 57 48 83 EC ?? 48 8B 42 ?? 4C 8B EA", GenerateItemTooltipDetour, "物品提示文字（食物數值、幻化名稱、物品快捷鍵、顯示 ID、職業顯示、陳舊樂譜、套裝／抽獎品）");
+            generateActionTooltipHook = TryHook<GenerateActionTooltip>("E8 ?? ?? ?? ?? 48 8B 43 28 48 8B AF", GenerateActionTooltipDetour, "技能提示文字（青魔法、製作技能資訊）");
+            getItemRowHook = TryHook<GetItemRowDelegate>("E8 ?? ?? ?? ?? 4C 8B F8 48 85 C0 0F 84 ?? ?? ?? ?? 48 8B D0 48 8D 0D", GetItemRowDetour, "最後載入的品項（抽獎品打勾）");
+        }
 
         itemHoveredHook?.Enable();
         actionTooltipHook?.Enable();
@@ -100,9 +104,33 @@ public unsafe class TooltipTweaks : SubTweakManager<TooltipTweaks.SubTweak> {
         base.Enable();
     }
 
+    private bool hooksResolved;
+
+    // 五支各自解：一條特徵碼對不上只少它那一支，不讓整個提示管理器（連同底下所有提示 tweak）啟用失敗。
+    private static HookWrapper<T> TryHook<T>(string signature, T detour, string dependents) where T : Delegate {
+        try {
+            if (Service.SigScanner.TryScanText(signature, out _)) return Common.Hook(signature, detour);
+            SimpleLog.Error($"TooltipTweaks: 找不到特徵碼「{signature}」，停用：{dependents}");
+        } catch (Exception ex) {
+            SimpleLog.Error(ex, $"TooltipTweaks: 掛不上「{signature}」，停用：{dependents}");
+        }
+
+        return null;
+    }
+
     private void* GetItemRowDetour(uint itemId) {
         LastLoadedItem = itemId;
         return getItemRowHook.Original(itemId);
+    }
+
+    // 不改 LastLoadedItem：TrackGachaItems 拿它當「這次被查的品項」，我們自己查列不能蓋掉它。
+    internal static void* GetItemRowUntracked(uint itemId) {
+        var saved = LastLoadedItem;
+        try {
+            return ExdModule.GetItemRowById(itemId);
+        } finally {
+            LastLoadedItem = saved;
+        }
     }
 
     public class HoveredActionDetail {
