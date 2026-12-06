@@ -62,7 +62,10 @@ namespace SimpleTweaksPlugin {
             set => setCulture = value;
         }
 
+        private volatile bool disposed;
+
         public void Dispose() {
+            disposed = true;
             SimpleLog.Debug("Dispose");
             SaveAllConfig();
             Service.Framework.Update -= FrameworkOnUpdate;
@@ -111,6 +114,7 @@ namespace SimpleTweaksPlugin {
                 InitializeClientStructs();
 #endif
                 UpdateBlacklist();
+                if (disposed) return;
                 Service.Framework.RunOnFrameworkThread(Initialize);
                 
             });
@@ -146,7 +150,18 @@ namespace SimpleTweaksPlugin {
             }
         }
         
+        // 回傳的 Task 沒人觀察：例外要在這裡記，否則只會在 GC 後變成一行 Unobserved。
+        // 載入後馬上被卸載時這裡可能排在 Dispose 之後；卸載期 RunOnFrameworkThread 會在執行緒池就地執行，一併跳過。
         private void Initialize() {
+            if (disposed || Service.Framework.IsFrameworkUnloading) return;
+            try {
+                InitializeCore();
+            } catch (Exception ex) {
+                SimpleLog.Error(ex, "SimpleTweaksPlugin: Initialize failed");
+            }
+        }
+
+        private void InitializeCore() {
             SetupLocalization();
 
             UiHelper.Setup(Service.SigScanner);
@@ -334,7 +349,7 @@ namespace SimpleTweaksPlugin {
                                 return;
                             }
                             
-                            Service.Chat.PrintError(Loc.T("\"{0}\" is not a valid tweak id.", splitArgString[1]));
+                            Service.Chat.PrintError(Loc.T("\"{0}\" is not a valid tweak id.", splitArgString[0]));
                             return;
                         }
 
@@ -381,6 +396,24 @@ namespace SimpleTweaksPlugin {
             }
         }
 
+        private readonly List<BaseTweak> pendingErrorDisable = new();
+
+        private void DisableErroredTweaks() {
+            try {
+                foreach (var tweak in pendingErrorDisable) {
+                    try {
+                        tweak.InternalDisable();
+                    } catch (Exception ex) {
+                        SimpleLog.Error(ex, $"Failed to disable '{tweak.Name}' after an error");
+                    }
+
+                    Service.NotificationManager.AddNotification(new Notification { Content = Loc.T("{0} has been disabled due to an error.", tweak.Name), Title = "Simple Tweaks", Type = NotificationType.Error });
+                }
+            } finally {
+                pendingErrorDisable.Clear();
+            }
+        }
+
         public void RemoveCommands() {
             Service.Commands.RemoveHandler("/tweaks");
         }
@@ -390,12 +423,14 @@ namespace SimpleTweaksPlugin {
             
             
             // 每幀都跑：用 List 的結構列舉子，不經 LINQ 迭代器，穩態零配置。
+            // 停用要等列舉結束才做：停用途中出錯會經 Plugin.Error 插入 ErrorList，列舉中改清單會擲例外。
             foreach (var e in ErrorList) {
                 if (!e.IsNew || e.Tweak == null) continue;
                 e.IsNew = false;
-                e.Tweak.InternalDisable();
-                Service.NotificationManager.AddNotification(new Notification { Content = Loc.T("{0} has been disabled due to an error.", e.Tweak.Name), Title = "Simple Tweaks", Type = NotificationType.Error }); 
+                pendingErrorDisable.Add(e.Tweak);
             }
+
+            if (pendingErrorDisable.Count > 0) DisableErroredTweaks();
 
             WindowSystem.Draw();
 
