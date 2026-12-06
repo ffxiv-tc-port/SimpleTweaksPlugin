@@ -39,6 +39,7 @@ public unsafe class ImprovedCraftingLog : Tweak {
     private readonly HookWrapper<AtkUnitBase.Delegates.ReceiveEvent> receiveEventHook = null!;
 
     protected override void Enable() {
+        standingUp = false;
         passThroughFunction = (delegate*<RecipeNote*, void*>)Service.SigScanner.ScanText("E8 ?? ?? ?? ?? 48 8D 8F ?? ?? ?? ?? E8 ?? ?? ?? ?? 33 F6 48 89 B7");
 
         Service.Commands.AddHandler("/stopcrafting", new CommandInfo(((_, _) => {
@@ -140,9 +141,13 @@ public unsafe class ImprovedCraftingLog : Tweak {
     }
 
     private void ForceUpdateFramework() {
+        // 逾時退訂時一併復位：否則最後一幀仍在製作狀態時 standingUp 永遠是 true，之後取消製作與製作鈕都被吞掉。
         if (removeFrameworkUpdateEventStopwatch.ElapsedMilliseconds > 5000) {
             Common.FrameworkUpdate -= ForceUpdateFramework;
             removeFrameworkUpdateEventStopwatch.Stop();
+            standingUp = false;
+            ForceUpdate();
+            return;
         }
 
         if (standingUp == false || Service.Objects.LocalPlayer == null) return;
@@ -194,7 +199,7 @@ public unsafe class ImprovedCraftingLog : Tweak {
             _ => null
         };
 
-        if (buttonText != null) {
+        if (buttonText != null && addon->SynthesizeButton != null && addon->SynthesizeButton->ButtonTextNode != null) {
             addon->SynthesizeButton->ButtonTextNode->SetText(buttonText.EncodeWithNullTerminator());
         }
     }
@@ -219,7 +224,8 @@ public unsafe class ImprovedCraftingLog : Tweak {
 
     protected override void Disable() {
         Common.FrameworkUpdate -= ForceUpdateFramework;
-        if (Common.GetUnitBase<AddonRecipeNote>(out var addon)) {
+        standingUp = false;
+        if (Common.GetUnitBase<AddonRecipeNote>(out var addon) && addon->SynthesizeButton != null && addon->SynthesizeButton->ButtonTextNode != null) {
             var text = Service.Data.Excel.GetSheet<Addon>().GetRow(1404).Text.ToDalamudString().EncodeWithNullTerminator();
             SimpleLog.Log($"Resetting Button Test: {(ulong)addon->SynthesizeButton->ButtonTextNode:X}");
             addon->SynthesizeButton->ButtonTextNode->NodeText.SetString(text);

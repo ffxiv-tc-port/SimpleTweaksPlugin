@@ -607,18 +607,21 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
                                 ImGui.EndCombo();
                             }
 
-                            ImGui.SameLine();
+                            // 內建繁中只讀內嵌資源，下載的翻譯用不到，不必連到第三方翻譯站。
+                            if (Language != Loc.BuiltInLanguage) {
+                                ImGui.SameLine();
 
-                            if (ImGui.SmallButton(Loc.T("Update Translations") + "###updateTranslationsButton")) {
+                                if (ImGui.SmallButton(Loc.T("Update Translations") + "###updateTranslationsButton")) {
 #if DEBUG
-                                if (ImGui.GetIO().KeyAlt) {
-                                    LanguageUpdates.Clear();
-                                } else {
+                                    if (ImGui.GetIO().KeyAlt) {
+                                        LanguageUpdates.Clear();
+                                    } else {
 #endif
-                                Loc.UpdateTranslations(ImGui.GetIO().KeyShift);
+                                    Loc.UpdateTranslations(ImGui.GetIO().KeyShift);
 #if DEBUG           
-                                }
+                                    }
 #endif
+                                }
                             }
 
 #if DEBUG

@@ -22,7 +22,7 @@ public static unsafe partial class UiHelper {
     public static void SetPosition(AtkUnitBase* atkUnitBase, float? x, float? y) {
         if (atkUnitBase == null) return;
         if (x >= short.MinValue && x <= short.MaxValue) atkUnitBase->X = (short) x.Value;
-        if (y >= short.MinValue && x <= short.MaxValue) atkUnitBase->Y = (short) y.Value;
+        if (y >= short.MinValue && y <= short.MaxValue) atkUnitBase->Y = (short) y.Value;
     }
 
     public static void SetWindowSize(AtkUnitBase* unitBase, ushort? width, ushort? height) {

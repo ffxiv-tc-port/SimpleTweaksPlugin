@@ -206,9 +206,9 @@ public unsafe class AlwaysYes : UiAdjustments.SubTweak {
 
         uint collisionId;
         AtkResNode* targetNode;
-        var checkBox = checkBoxId != null ? (AtkComponentNode*)unitBase->UldManager.SearchNodeById(checkBoxId.Value) : null;
+        var checkBox = checkBoxId != null ? AsComponentNode(unitBase->UldManager.SearchNodeById(checkBoxId.Value)) : null;
         var checkBoxTick = checkBox != null && checkBox->Component != null && checkBox->Component->UldManager.LoadedState == AtkLoadState.Loaded ? (AtkTextNode*)checkBox->Component->UldManager.SearchNodeById(3) : null;
-        var textCheckBox = checkBox != null && checkBox->Component != null && checkBox->Component->UldManager.LoadedState == AtkLoadState.Loaded ? (AtkTextNode*)checkBox->Component->UldManager.SearchNodeById(2) : null;
+        var textCheckBox = checkBox != null && checkBox->Component != null && checkBox->Component->UldManager.LoadedState == AtkLoadState.Loaded ? AsTextNode(checkBox->Component->UldManager.SearchNodeById(2)) : null;
         var isCheckBoxVisible = checkBox != null && checkBox->AtkResNode.IsVisible();
         var isCheckBoxTicked = checkBoxTick != null && checkBoxTick->IsVisible();
         var isCheckBoxTextNotEmpty = textCheckBox != null && !textCheckBox->NodeText.ToString().IsNullOrWhitespace();
@@ -226,7 +226,9 @@ public unsafe class AlwaysYes : UiAdjustments.SubTweak {
             }
         }
 
-        var targetComponent = ((AtkComponentNode*)targetNode)->Component;
+        var targetComponentNode = AsComponentNode(targetNode);
+        if (targetComponentNode == null) return;
+        var targetComponent = targetComponentNode->Component;
         if (targetComponent == null || targetComponent->UldManager.LoadedState != AtkLoadState.Loaded) return;
 
         var yesCollision = targetComponent->UldManager.SearchNodeById(collisionId);
@@ -240,15 +242,20 @@ public unsafe class AlwaysYes : UiAdjustments.SubTweak {
         var unitBase = (AtkUnitBase*)unitBaseAddress;
         if (unitBase == null) return;
 
-        var button = unitBase->UldManager.SearchNodeById(buttonId);
-        if (button == null) return;
+        var button = AsComponentNode(unitBase->UldManager.SearchNodeById(buttonId));
+        if (button == null || button->Component == null) return;
 
-        var collision = ((AtkComponentNode*)button)->Component->UldManager.SearchNodeById(collisionId);
+        var collision = button->Component->UldManager.SearchNodeById(collisionId);
         if (collision == null) return;
 
         unitBase->SetFocusNode(collision);
         unitBase->CursorTarget = collision;
     }
+
+    // 節點編號是寫死的：改版後同編號可能換成別種節點，解參前先確認型別（元件節點的 Type ≥ 1000）。
+    private static AtkComponentNode* AsComponentNode(AtkResNode* node) => node != null && (ushort)node->Type >= 1000 ? (AtkComponentNode*)node : null;
+
+    private static AtkTextNode* AsTextNode(AtkResNode* node) => node != null && node->Type == NodeType.Text ? (AtkTextNode*)node : null;
 
     private bool IsYesnoAnException(nint unitBaseAddress) {
         var unitBase = (AtkUnitBase*)unitBaseAddress;

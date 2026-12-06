@@ -94,7 +94,7 @@ public unsafe class FoodStats : TooltipTweaks.SubTweak {
         }
 
         foreach (var p in hpPotionEffectString.Payloads) {
-            SimpleLog.Log($"Payload: {p}");
+            SimpleLog.Verbose($"Payload: {p}");
         }
     }
 
