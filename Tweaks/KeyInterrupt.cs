@@ -94,6 +94,20 @@ public partial class KeyInterrupt : Tweak {
     [LibraryImport("user32.dll")]
     private static partial short GetAsyncKeyState(int vKey);
 
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool PeekMessageW(out NativeMsg lpMsg, nint hWnd, uint wMsgFilterMin, uint wMsgFilterMax, uint wRemoveMsg);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool PostThreadMessageW(uint idThread, uint msg, nuint wParam, nint lParam);
+
+    [LibraryImport("kernel32.dll")]
+    private static partial uint GetCurrentThreadId();
+
+    private const uint WM_QUIT = 0x12;
+    private uint _hookThreadId;
+
     public Configs Config { get; private set; }
 
     private nint _keyboardHookId;
@@ -114,44 +128,59 @@ public partial class KeyInterrupt : Tweak {
         this._delegate = this.OnKeystroke;
         this._cts = new CancellationTokenSource();
 
+        var cts = this._cts;
+        Interlocked.Exchange(ref this._hookThreadId, 0);
         this._thread = new Thread(() => {
+            // 先建好訊息佇列再公開執行緒 id，停用時送的 WM_QUIT 才不會丟失；公開後才檢查取消（與停用端的先取消後讀 id 成對）。
+            PeekMessageW(out _, 0, 0, 0, 0);
+            Interlocked.Exchange(ref this._hookThreadId, GetCurrentThreadId());
             using var currentModule = Process.GetCurrentProcess().MainModule!;
 
             // SetWindowsHookEx will bind to the currently-used thread.
             // We offload this so that we don't hang the entire system on waiting for framework ticks and all.
-            this._keyboardHookId = SetWindowsHookExW(
+            var hookId = SetWindowsHookExW(
                 WH_KEYBOARD_LL,
                 this._delegate,
                 GetModuleHandleW(currentModule.ModuleName),
                 0);
+            this._keyboardHookId = hookId;
 
-            while (!this._cts.IsCancellationRequested) {
-                // FIXME: This isn't great because we can hang the thread here for a *long* time in theory.
-                // In practice, this won't actually happen because our message bus is almost constantly getting data,
-                // but this is a slight code smell I can't be bothered to resolve.
-                // >0＝一般訊息照常派送；0＝WM_QUIT、-1＝錯誤，都離開。
+            while (!cts.IsCancellationRequested) {
+                // >0＝一般訊息照常派送；0＝WM_QUIT（停用時送）、-1＝錯誤，都離開。
                 if (GetMessageW(out var msg, 0) <= 0) break;
 
                 TranslateMessage(in msg);
                 DispatchMessageW(in msg);
             }
-        });
+
+            // 停用早於掛上 hook 時停用端沒東西可解，離開前自己解；只解自己掛的那一個。
+            if (Interlocked.CompareExchange(ref this._keyboardHookId, 0, hookId) == hookId && hookId != 0) UnhookWindowsHookEx(hookId);
+        }) { IsBackground = true };
         this._thread.Start();
 
         base.Enable();
     }
 
     protected override void Disable() {
-        if (this._keyboardHookId != nint.Zero) {
-            UnhookWindowsHookEx(this._keyboardHookId);
-            this._keyboardHookId = nint.Zero;
+        var hookId = Interlocked.Exchange(ref this._keyboardHookId, nint.Zero);
+        if (hookId != nint.Zero) {
+            UnhookWindowsHookEx(hookId);
         } else {
             SimpleLog.Warning("Got disable with hook set to zero!");
         }
 
         this._cts?.Cancel();
+        StopHookThread();
         
         base.Disable();
+    }
+
+    private void StopHookThread() {
+        var thread = this._thread;
+        var threadId = Volatile.Read(ref this._hookThreadId);
+        if (threadId != 0) PostThreadMessageW(threadId, WM_QUIT, 0, 0);
+        if (thread != null && thread != Thread.CurrentThread) thread.Join(200);
+        this._thread = null;
     }
 
     public override void Dispose() {
