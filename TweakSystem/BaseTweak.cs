@@ -164,7 +164,11 @@ public abstract class BaseTweak {
 
     protected T LoadConfig<T>() where T : TweakConfig => LoadConfig<T>(this.Key);
 
+    // 本次載入讀過（或決定用預設值）設定才為真；RequestSaveConfig 只存這種，沒讀過的 tweak 卸載時不會拿初始式的值蓋掉設定檔。
+    private bool configLoaded;
+
     protected T LoadConfig<T>(string key) where T : TweakConfig {
+        configLoaded = true;
         string configFile = null;
         try {
             var configDirectory = PluginInterface.GetPluginConfigDirectory();
@@ -185,6 +189,7 @@ public abstract class BaseTweak {
 
     private object LoadConfig(Type T, string key) {
         if (!T.IsSubclassOf(typeof(TweakConfig))) throw new Exception($"{T} is not a TweakConfig class.");
+        configLoaded = true;
 #if TEST
         return null;
 #else
@@ -263,6 +268,7 @@ public abstract class BaseTweak {
 #if DEBUG
             SimpleLog.Log($"Request Save Config: {Name}");
 #endif
+            if (!configLoaded) return;
             var configObj = this.GetType().GetProperties().FirstOrDefault(p => p.PropertyType.IsSubclassOf(typeof(TweakConfig)))?.GetValue(this);
             if (configObj == null) return;
             SaveConfig((TweakConfig)configObj);
@@ -920,7 +926,7 @@ public abstract class BaseTweak {
 
     protected TweakTagsAttribute TweakTagsAttribute {
         get {
-            if (tweakDescriptionAttribute != null) return tweakTagsAttribute;
+            if (tweakTagsAttribute != null) return tweakTagsAttribute;
             tweakTagsAttribute = GetType().GetCustomAttribute<TweakTagsAttribute>() ?? new TweakTagsAttribute();
             return tweakTagsAttribute;
         }
