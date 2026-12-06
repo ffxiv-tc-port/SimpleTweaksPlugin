@@ -12,6 +12,19 @@ using Dalamud.Game.ClientState.Keys;
 
 namespace SimpleTweaksPlugin.Utility;
 
+// x64 的 MSG 是 48 位元組，GetMessageW 會整份寫入；輸出參數宣告成 nint 會寫壞呼叫端的堆疊。
+[StructLayout(LayoutKind.Sequential)]
+internal struct NativeMsg {
+    public nint hwnd;
+    public uint message;
+    public nuint wParam;
+    public nint lParam;
+    public uint time;
+    public int ptX;
+    public int ptY;
+    public uint lPrivate;
+}
+
 public partial class NativeKeyState : IDisposable {
     
     private const int WH_KEYBOARD_LL = 13;
@@ -58,16 +71,17 @@ public partial class NativeKeyState : IDisposable {
     private static partial int GetWindowThreadProcessId(nint hWnd, out int processId);
 
     [LibraryImport("user32.dll")]
-    private static partial int GetMessageW(out nint lpMsg, nint hWnd, uint wMsgFilterMin = 0, uint wMsgFilterMax = 0);
+    private static partial int GetMessageW(out NativeMsg lpMsg, nint hWnd, uint wMsgFilterMin = 0, uint wMsgFilterMax = 0);
 
     [LibraryImport("user32.dll")]
     private static partial nint SendMessageW(nint hWnd, uint msg, nint wParam, nint lParam);
 
     [LibraryImport("user32.dll")]
-    private static partial nint TranslateMessage(nint msg);
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool TranslateMessage(in NativeMsg msg);
 
     [LibraryImport("user32.dll")]
-    private static partial nint DispatchMessageW(nint msg);
+    private static partial nint DispatchMessageW(in NativeMsg msg);
 
     [LibraryImport("user32.dll")]
     private static partial short GetAsyncKeyState(int vKey);
@@ -111,10 +125,11 @@ public partial class NativeKeyState : IDisposable {
                 // FIXME: This isn't great because we can hang the thread here for a *long* time in theory.
                 // In practice, this won't actually happen because our message bus is almost constantly getting data,
                 // but this is a slight code smell I can't be bothered to resolve.
-                if (GetMessageW(out var msg, 0) != 0) break;
+                // >0＝一般訊息照常派送；0＝WM_QUIT、-1＝錯誤，都離開。
+                if (GetMessageW(out var msg, 0) <= 0) break;
 
-                TranslateMessage(msg);
-                DispatchMessageW(msg);
+                TranslateMessage(in msg);
+                DispatchMessageW(in msg);
             }
             
         });
