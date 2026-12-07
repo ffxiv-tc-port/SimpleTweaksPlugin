@@ -61,7 +61,7 @@ namespace SimpleTweaksPlugin.Tweaks.UiAdjustment {
             statusSheet ??= Service.Data.GetExcelSheet<Lumina.Excel.Sheets.Status>().ToDictionary(row => (ushort)row.RowId, row => row);
 
             ImGui.Text(Loc.T("Limiting:"));
-            ImGui.SetNextItemWidth(100 * ImGui.GetIO().FontGlobalScale);
+            ImGui.SetNextItemWidth(UiScale.Px(100));
             if (ImGui.InputInt(LocString("NbStatusEffects", "Number of status effects displayed (default 30)##nbStatusEffectsDisplayed"), ref Config.NbStatusEffects, 1)) {
                 hasChanged = true;
                 Config.NbStatusEffects = Config.NbStatusEffects switch {
@@ -101,13 +101,13 @@ namespace SimpleTweaksPlugin.Tweaks.UiAdjustment {
                 ySize = 125.0f;
             }
 
-            if (statusSheet != null && ImGui.BeginTable("##FilteredStatusCustom", 4, ImGuiTableFlags.BordersInnerH | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.ScrollY, new Vector2(-1, ySize * ImGuiHelpers.GlobalScale))) {
+            if (statusSheet != null && ImGui.BeginTable("##FilteredStatusCustom", 4, ImGuiTableFlags.BordersInnerH | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.ScrollY, new Vector2(-1, UiScale.Px(ySize)))) {
                 ImGui.TableSetupScrollFreeze(0, 1);
 
                 ImGui.TableSetupColumn("Status ID");
-                ImGui.TableSetupColumn("Icon", ImGuiTableColumnFlags.WidthFixed, 25 * ImGuiHelpers.GlobalScale);
+                ImGui.TableSetupColumn("Icon", ImGuiTableColumnFlags.WidthFixed, UiScale.Px(25));
                 ImGui.TableSetupColumn("Name");
-                ImGui.TableSetupColumn("", ImGuiTableColumnFlags.WidthFixed, 20 * ImGuiHelpers.GlobalScale);
+                ImGui.TableSetupColumn("", ImGuiTableColumnFlags.WidthFixed, UiScale.Px(20));
 
                 ImGui.TableHeadersRow();
 
@@ -120,7 +120,7 @@ namespace SimpleTweaksPlugin.Tweaks.UiAdjustment {
 
                     ImGui.TableNextColumn();
                     var statusIconTex = Service.TextureProvider.GetFromGameIcon(new GameIconLookup(statusSheet[statusId].Icon)).GetWrapOrEmpty();
-                    var scale = (25 * ImGuiHelpers.GlobalScale) / statusIconTex.Height;
+                    var scale = (UiScale.Px(25)) / statusIconTex.Height;
                     ImGui.Image(statusIconTex.Handle, new Vector2(statusIconTex.Width * scale, statusIconTex.Height * scale));
 
                     ImGui.TableNextColumn();
@@ -320,7 +320,7 @@ namespace SimpleTweaksPlugin.Tweaks.UiAdjustment {
         }
 
         private bool DrawStatusPopup() {
-            ImGui.SetNextWindowSize(new Vector2(0, 200 * ImGuiHelpers.GlobalScale));
+            ImGui.SetNextWindowSize(new Vector2(0, UiScale.Px(200)));
 
             if (!ImGui.BeginPopup("AddCustomStatus")) {
                 return false;
@@ -360,7 +360,7 @@ namespace SimpleTweaksPlugin.Tweaks.UiAdjustment {
         }
 
         private static void DrawPersonalStatusListPopup() {
-            ImGui.SetNextWindowSize(new Vector2(0, 200 * ImGuiHelpers.GlobalScale));
+            ImGui.SetNextWindowSize(new Vector2(0, UiScale.Px(200)));
 
             if (!ImGui.BeginPopup("PersonalStatusList")) {
                 return;
@@ -384,7 +384,7 @@ namespace SimpleTweaksPlugin.Tweaks.UiAdjustment {
 
                     ImGui.TableNextColumn();
                     var statusIconTex = Service.TextureProvider.GetFromGameIcon(new GameIconLookup(statusSheet[statusId].Icon)).GetWrapOrEmpty();
-                    var scale = (25 * ImGuiHelpers.GlobalScale) / statusIconTex.Height;
+                    var scale = (UiScale.Px(25)) / statusIconTex.Height;
                     ImGui.Image(statusIconTex.Handle, new Vector2(statusIconTex.Width * scale, statusIconTex.Height * scale));
 
                     ImGui.TableNextColumn();

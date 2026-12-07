@@ -39,7 +39,7 @@ public unsafe class CustomTimestampFormat : ChatTweaks.SubTweak {
             ImGui.ColorEdit3("##color", ref Config.Color, ImGuiColorEditFlags.NoInputs);
         }
 
-        ImGui.SetNextItemWidth(200 * ImGuiHelpers.GlobalScale);
+        ImGui.SetNextItemWidth(UiScale.Px(200));
         hasChanged |= ImGui.InputText(Loc.T("Format") + "##timestampFormatEditInput", ref Config.Format, 80);
         ImGui.SameLine();
         ImGui.TextDisabled($"   {(Config.UseServerTime ? DateTime.UtcNow : DateTime.Now).ToString(Config.Format)}");
@@ -49,7 +49,7 @@ public unsafe class CustomTimestampFormat : ChatTweaks.SubTweak {
             void PresetButton(string format) {
                 ImGui.TableNextColumn();
 
-                if (ImGui.Button($"{(Config.UseServerTime ? DateTime.UtcNow : DateTime.Now).ToString(format)}", new Vector2(ImGui.GetContentRegionAvail().X, 25 * ImGuiHelpers.GlobalScale))) {
+                if (ImGui.Button($"{(Config.UseServerTime ? DateTime.UtcNow : DateTime.Now).ToString(format)}", new Vector2(ImGui.GetContentRegionAvail().X, UiScale.Px(25)))) {
                     Config.Format = format;
                 }
             }

@@ -42,10 +42,10 @@ public unsafe class NoSellList : Tweak {
     protected void DrawConfig(ref bool hasChanged) {
         bool ShowList(HashSet<uint> itemList) {
             var changed = false;
-            if (ImGui.BeginChild("noSellItemListView", new Vector2(-1, 200))) {
+            if (ImGui.BeginChild("noSellItemListView", new Vector2(-1, UiScale.Px(200)))) {
                 if (ImGui.BeginTable("lockedItemsTable", 2)) {
                     ImGui.TableSetupColumn("Item Name", ImGuiTableColumnFlags.WidthStretch);
-                    ImGui.TableSetupColumn("###deleteItem", ImGuiTableColumnFlags.WidthFixed, 100);
+                    ImGui.TableSetupColumn("###deleteItem", ImGuiTableColumnFlags.WidthFixed, UiScale.Px(100));
 
                     ImGui.TableHeadersRow();
                     ImGui.TableNextColumn();

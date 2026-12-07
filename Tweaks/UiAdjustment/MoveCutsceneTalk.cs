@@ -79,12 +79,12 @@ public unsafe class MoveCutsceneTalk : Tweak {
         var anyChange = false;
 
         void PositionEditor(string label, ref float offset, ref PositionKind positionKind, Dictionary<PositionKind, string> labels, uint max) {
-            ImGui.SetNextItemWidth(200 * ImGuiHelpers.GlobalScale);
+            ImGui.SetNextItemWidth(UiScale.Px(200));
             anyChange |= ImGui.DragFloat($"##position{label}", ref offset);
             ImGui.SameLine();
 
             labels.TryGetValue(positionKind, out var previewText);
-            ImGui.SetNextItemWidth(200 * ImGuiHelpers.GlobalScale);
+            ImGui.SetNextItemWidth(UiScale.Px(200));
             if (ImGui.BeginCombo($"##combo{label}", string.IsNullOrWhiteSpace(previewText) ? $"{positionKind}" : previewText)) {
                 foreach (var value in Enum.GetValues<PositionKind>()) {
                     labels.TryGetValue(value, out var text);

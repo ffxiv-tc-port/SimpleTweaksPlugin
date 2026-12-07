@@ -36,7 +36,7 @@ public unsafe class CustomDefaultQuantity : Tweak {
             if (modeConfig.Enable) {
                 using (ImRaii.PushIndent()) {
                     ImGui.Checkbox($"{Loc.T("Use Percentage")}##{label}", ref modeConfig.UsePercentage);
-                    ImGui.SetNextItemWidth(200);
+                    ImGui.SetNextItemWidth(UiScale.Px(200));
                     if (modeConfig.UsePercentage) {
                         if (ImGui.SliderInt($"{Loc.T("Percent of Max")}##{label}", ref modeConfig.Percentage, 0, 100, "%d%%", ImGuiSliderFlags.AlwaysClamp)) {
                             if (modeConfig.Percentage < 0) modeConfig.Percentage = 0;

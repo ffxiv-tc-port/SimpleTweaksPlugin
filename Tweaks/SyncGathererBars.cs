@@ -110,7 +110,7 @@ public unsafe class SyncGathererBars : Tweak {
         ImGui.Text(Loc.T("Select bars to sync between miner and botanist."));
         ImGui.Indent();
 
-        var columns = (int)(ImGuiExt.GetWindowContentRegionSize().X / (150f * ImGui.GetIO().FontGlobalScale));
+        var columns = (int)(ImGuiExt.GetWindowContentRegionSize().X / (UiScale.Px(150f)));
 
         ImGui.Columns(columns, "hotbarColumns", false);
         for (var i = 0; i < Config.StandardBars.Length; i++) {

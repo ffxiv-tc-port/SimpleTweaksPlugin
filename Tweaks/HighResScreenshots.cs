@@ -78,7 +78,7 @@ public unsafe class HighResScreenshots : Tweak {
             hasChanged |= ImGui.InputInt(Loc.T("Height"), ref Config.CustomHeight);
 
         } else {
-            ImGui.SetNextItemWidth(ImGuiHelpers.GlobalScale * 100);
+            ImGui.SetNextItemWidth(UiScale.Px(100));
             hasChanged |= ImGui.InputInt(Loc.T("Scale"), ref Config.Scale);
 
             ImGui.SameLine();
@@ -86,7 +86,7 @@ public unsafe class HighResScreenshots : Tweak {
             ImGui.TextDisabled($"{device->Width*Config.Scale}x{device->Height*Config.Scale}");
         }
         
-        ImGui.SetNextItemWidth(ImGuiHelpers.GlobalScale * 100);
+        ImGui.SetNextItemWidth(UiScale.Px(100));
         hasChanged |= ImGui.InputFloat(Loc.T("Delay"), ref Config.Delay);
 
         if (Config.Scale < 1) Config.Scale = 1;

@@ -35,7 +35,7 @@ public unsafe class MinimapAdjustments : UiAdjustments.SubTweak {
         hasChanged |= ImGui.Checkbox(Loc.T("Hide Coordinates"), ref Config.HideCoordinates);
         if (!Config.HideCoordinates) {
             ImGui.SameLine();
-            ImGui.SetNextItemWidth(300);
+            ImGui.SetNextItemWidth(UiScale.Px(300));
             hasChanged |= ImGui.DragFloat2("Position##CoordinatePosition", ref Config.CoordinatesPosition, 0.1f);
             if (ImGui.IsItemHovered()) {
                 ImGui.SetTooltip(Loc.T("CTRL+Click to set exact value."));
@@ -49,7 +49,7 @@ public unsafe class MinimapAdjustments : UiAdjustments.SubTweak {
         hasChanged |= ImGui.Checkbox(Loc.T("Hide Weather"), ref Config.HideWeather);
         if (!Config.HideWeather) {
             ImGui.SameLine();
-            ImGui.SetNextItemWidth(150);
+            ImGui.SetNextItemWidth(UiScale.Px(150));
             hasChanged |= ImGui.SliderAngle("Position##weatherPosition", ref Config.WeatherPosition, 0, 360);
         }
 

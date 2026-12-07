@@ -59,11 +59,11 @@ public unsafe class TargetHP : UiAdjustments.SubTweak {
         }
 
         hasChanged |= ImGui.Checkbox(Loc.T("Align Left") + "##AdjustTargetHPAlignLeft", ref Config.AlignLeft);
-        ImGui.SetNextItemWidth(150);
+        ImGui.SetNextItemWidth(UiScale.Px(150));
         hasChanged |= ImGui.InputFloat(Loc.T("X Offset") + "##AdjustTargetHPPositionX", ref Config.Position.X, 1, 5, "%.0f");
-        ImGui.SetNextItemWidth(150);
+        ImGui.SetNextItemWidth(UiScale.Px(150));
         hasChanged |= ImGui.InputFloat(Loc.T("Y Offset") + "##AdjustTargetHPPositionY", ref Config.Position.Y, 1, 5, "%0.f");
-        ImGui.SetNextItemWidth(150);
+        ImGui.SetNextItemWidth(UiScale.Px(150));
         hasChanged |= ImGuiExt.InputByte("Font Size##TargetHPFontSize", ref Config.FontSize);
 
         hasChanged |= ImGui.Checkbox(Loc.T("Custom Color?") + "##TargetHPUseCustomColor", ref Config.UseCustomColor);
@@ -74,16 +74,16 @@ public unsafe class TargetHP : UiAdjustments.SubTweak {
 
         hasChanged |= ImGui.Checkbox(Loc.T("Hide Auto Attack Icon"), ref Config.HideAutoAttack);
 
-        ImGui.Dummy(new Vector2(5) * ImGui.GetIO().FontGlobalScale);
+        ImGui.Dummy(UiScale.Px(5, 5));
         hasChanged |= ImGui.Checkbox(Loc.T("Disable Focus Target HP"), ref Config.NoFocus);
 
         if (!Config.NoFocus) {
             hasChanged |= ImGui.Checkbox(Loc.T("Align Left on Focus Target") + "##AdjustTargetHPFocusAlignLeft", ref Config.FocusAlignLeft);
-            ImGui.SetNextItemWidth(150);
+            ImGui.SetNextItemWidth(UiScale.Px(150));
             hasChanged |= ImGui.InputFloat(Loc.T("Focus Target X Offset") + "##AdjustTargetHPFocusPositionX", ref Config.FocusPosition.X, 1, 5, "%.0f");
-            ImGui.SetNextItemWidth(150);
+            ImGui.SetNextItemWidth(UiScale.Px(150));
             hasChanged |= ImGui.InputFloat(Loc.T("Focus Target Y Offset") + "##AdjustTargetHPFocusPositionY", ref Config.FocusPosition.Y, 1, 5, "%0.f");
-            ImGui.SetNextItemWidth(150);
+            ImGui.SetNextItemWidth(UiScale.Px(150));
             hasChanged |= ImGuiExt.InputByte("Font Size##TargetHPFocusFontSize", ref Config.FocusFontSize);
             hasChanged |= ImGui.Checkbox(Loc.T("Custom Color?") + "##TargetHPFocusUseCustomColor", ref Config.FocusUseCustomColor);
             if (Config.FocusUseCustomColor) {

@@ -324,9 +324,9 @@ public unsafe class CustomFreeCompanyTags : UiAdjustments.SubTweak {
 
     protected void DrawConfig() {
         if (ImGui.BeginTable("fcList#noFreeCompanyOnNamePlate", 4)) {
-            ImGui.TableSetupColumn("", ImGuiTableColumnFlags.WidthFixed, 28 * ImGui.GetIO().FontGlobalScale);
-            ImGui.TableSetupColumn(LocString("Replace"), ImGuiTableColumnFlags.WidthFixed | ImGuiTableColumnFlags.NoClip, 50 * ImGui.GetIO().FontGlobalScale);
-            ImGui.TableSetupColumn(LocString("FC Tag"), ImGuiTableColumnFlags.WidthFixed | ImGuiTableColumnFlags.NoClip, 75 * ImGui.GetIO().FontGlobalScale);
+            ImGui.TableSetupColumn("", ImGuiTableColumnFlags.WidthFixed, UiScale.Px(28));
+            ImGui.TableSetupColumn(LocString("Replace"), ImGuiTableColumnFlags.WidthFixed | ImGuiTableColumnFlags.NoClip, UiScale.Px(50));
+            ImGui.TableSetupColumn(LocString("FC Tag"), ImGuiTableColumnFlags.WidthFixed | ImGuiTableColumnFlags.NoClip, UiScale.Px(75));
             ImGui.TableSetupColumn(LocString("Replacement"), ImGuiTableColumnFlags.NoClip);
             ImGui.TableHeadersRow();
 
@@ -422,7 +422,7 @@ public unsafe class CustomFreeCompanyTags : UiAdjustments.SubTweak {
         var changeType = ChangeType.None;
 
         if (canChange) {
-            if (ImGui.Button($"X##fcList#{GetType().Name}_delete_{name}", new Vector2(-1, 24 * ImGui.GetIO().FontGlobalScale))) {
+            if (ImGui.Button($"X##fcList#{GetType().Name}_delete_{name}", new Vector2(-1, UiScale.Px(24)))) {
                 changeType = ChangeType.Delete;
             }
 
@@ -457,7 +457,7 @@ public unsafe class CustomFreeCompanyTags : UiAdjustments.SubTweak {
                 ImGui.TextDisabled(LocString("SaveMessage", "Press ENTER to save FC Tag."));
             }
         } else {
-            ImGui.SetNextItemWidth(-180 * ImGui.GetIO().FontGlobalScale);
+            ImGui.SetNextItemWidth(-UiScale.Px(180));
 
             if (tc.Enabled) {
                 ImGui.InputTextWithHint($"##fcList#{GetType().Name}_replacement_{name}", "Hidden", ref tc.Replacement, 200);
@@ -465,7 +465,7 @@ public unsafe class CustomFreeCompanyTags : UiAdjustments.SubTweak {
                     ImGui.SetNextWindowPos(new Vector2(ImGui.GetCursorScreenPos().X + ImGui.GetItemRectSize().X - placeholderTooltipSize.X, ImGui.GetCursorScreenPos().Y));
                     ImGui.BeginTooltip();
                     if (ImGui.BeginTable("placeholdersTable", 2, ImGuiTableFlags.Borders)) {
-                        ImGui.TableSetupColumn("Placeholders", ImGuiTableColumnFlags.WidthFixed, 190 * ImGui.GetIO().FontGlobalScale);
+                        ImGui.TableSetupColumn("Placeholders", ImGuiTableColumnFlags.WidthFixed, UiScale.Px(190));
                         ImGui.TableSetupColumn("Description");
 
                         ImGui.TableHeadersRow();
@@ -513,10 +513,10 @@ public unsafe class CustomFreeCompanyTags : UiAdjustments.SubTweak {
             }
 
             ImGui.SameLine();
-            ImGui.SetCursorPosX((ImGui.GetWindowContentRegionMax().X - 180 * ImGui.GetIO().FontGlobalScale) + ImGui.GetStyle().ItemSpacing.X);
+            ImGui.SetCursorPosX((ImGui.GetWindowContentRegionMax().X - UiScale.Px(180)) + ImGui.GetStyle().ItemSpacing.X);
             ImGui.Checkbox($"{Loc.T("Own Line")}##{GetType().Name}_ownLine_{name}", ref tc.OwnLine);
             ImGui.SameLine();
-            ImGui.SetCursorPosX((ImGui.GetWindowContentRegionMax().X - 80 * ImGui.GetIO().FontGlobalScale) + ImGui.GetStyle().ItemSpacing.X);
+            ImGui.SetCursorPosX((ImGui.GetWindowContentRegionMax().X - UiScale.Px(80)) + ImGui.GetStyle().ItemSpacing.X);
             ImGui.Checkbox($"{Loc.T("Hide «»")}##{GetType().Name}_hideQuotes_{name}", ref tc.HideQuoteMarks);
         }
 

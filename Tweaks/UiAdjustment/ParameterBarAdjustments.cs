@@ -98,18 +98,16 @@ public unsafe class ParameterBarAdjustments : UiAdjustments.SubTweak {
         hasChanged |= ImGui.Checkbox(label, ref config.Hide);
 
         if (!config.Hide) {
-            var fontGlobalScale = ImGui.GetIO().FontGlobalScale;
-
             ImGui.SameLine();
-            ImGui.SetCursorPosX(185 * fontGlobalScale);
-            ImGui.SetNextItemWidth(100 * fontGlobalScale);
+            ImGui.SetCursorPosX(UiScale.Px(185));
+            ImGui.SetNextItemWidth(UiScale.Px(100));
             hasChanged |= ImGui.InputInt($"##offsetX_{label}", ref config.OffsetX);
             ImGui.SameLine();
-            ImGui.SetCursorPosX(290 * fontGlobalScale);
-            ImGui.SetNextItemWidth(100 * fontGlobalScale);
+            ImGui.SetCursorPosX(UiScale.Px(290));
+            ImGui.SetNextItemWidth(UiScale.Px(100));
             hasChanged |= ImGui.InputInt($"{Loc.T("Offset")}##offsetY_{label}", ref config.OffsetY);
             ImGui.SameLine();
-            ImGui.SetCursorPosX(540 * fontGlobalScale);
+            ImGui.SetCursorPosX(UiScale.Px(540));
 
             using (ImRaii.PushFont(UiBuilder.IconFont))
             {
@@ -127,9 +125,7 @@ public unsafe class ParameterBarAdjustments : UiAdjustments.SubTweak {
     private static bool AddRgbPicker(string label, ref Vector3 addVector, Vector3 resetColor)
     {
         var rgbVector = ConvertAddToRgb(addVector);
-        var fontGlobalScale = ImGui.GetIO().FontGlobalScale;
-
-        ImGui.SetNextItemWidth(375f * fontGlobalScale);
+        ImGui.SetNextItemWidth(UiScale.Px(375f));
         var result = false;
         if (ImGui.ColorEdit3(label, ref rgbVector))
         {
@@ -139,7 +135,7 @@ public unsafe class ParameterBarAdjustments : UiAdjustments.SubTweak {
 
         ImGui.SameLine();
 
-        ImGui.SetCursorPosX(540 * fontGlobalScale);
+        ImGui.SetCursorPosX(UiScale.Px(540));
 
         using (ImRaii.PushFont(UiBuilder.IconFont))
         {
@@ -158,16 +154,14 @@ public unsafe class ParameterBarAdjustments : UiAdjustments.SubTweak {
 
     protected void DrawConfig(ref bool hasChanged) {
 
-        var fontGlobalScale = ImGui.GetIO().FontGlobalScale;
-
         hasChanged |= VisibilityAndOffsetEditor(LocString("Hide Target Cycling"), ref Config.TargetCycling, DefaultConfig.TargetCycling);
 
-        ImGui.Dummy(new Vector2(5) * fontGlobalScale);
+        ImGui.Dummy(UiScale.Px(5, 5));
 
         hasChanged |= VisibilityAndOffsetEditor(LocString("Hide HP Bar"), ref Config.HpBar, DefaultConfig.HpBar);
         hasChanged |= ImGui.Checkbox(LocString("Hide 'HP' Text"), ref Config.HideHpTitle);
         hasChanged |= VisibilityAndOffsetEditor(LocString("Hide HP Value"), ref Config.HpValue, DefaultConfig.HpValue);
-        ImGui.Dummy(new Vector2(5) * fontGlobalScale);
+        ImGui.Dummy(UiScale.Px(5, 5));
 
         hasChanged |= VisibilityAndOffsetEditor(LocString("Hide MP Bar"), ref Config.MpBar, DefaultConfig.MpBar);
         hasChanged |= ImGui.Checkbox(LocString("Hide 'MP' Text"), ref Config.HideMpTitle);

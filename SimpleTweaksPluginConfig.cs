@@ -515,7 +515,7 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
                         ImGui.Separator();
                         if (ImGui.Checkbox(Loc.Localize("General Options / Show Tweak IDs", "Show tweak IDs."), ref ShowTweakIDs)) Save();
                         ImGui.Separator();
-                        ImGui.SetNextItemWidth(150 * ImGuiHelpers.GlobalScale);
+                        ImGui.SetNextItemWidth(UiScale.Px(150));
                         if (ImGui.BeginCombo(Loc.Localize("General Options / Festive Decorations", "Festive Decorations"), $"{FestiveDecorationType}")) {
                             foreach (var v in Enum.GetValues<DecorationType>().OrderBy(v => (int)v)) {
                                 if (ImGui.Selectable($"{v}", FestiveDecorationType == v)) {
@@ -566,7 +566,7 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
                         if (Loc.LoadingTranslations) {
                             ImGui.Text(Loc.T("Downloading Translations..."));
                         } else {
-                            ImGui.SetNextItemWidth(130);
+                            ImGui.SetNextItemWidth(UiScale.Px(130));
                             if (ImGui.BeginCombo(Loc.Localize("General Options / Language", "Language"), plugin.PluginConfig.Language)) {
 
                                 if (ImGui.Selectable("en", Language == "en")) {
@@ -653,7 +653,7 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
 
                         ImGui.Separator();
 
-                        ImGui.SetNextItemWidth(130);
+                        ImGui.SetNextItemWidth(UiScale.Px(130));
                         if (ImGui.BeginCombo(Loc.Localize("General Options / Formatting Culture", "Formatting Culture"), plugin.Culture.Name)) {
 
                             var cultures = CultureInfo.GetCultures(CultureTypes.AllCultures);
@@ -733,7 +733,7 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
                                 var tweak = plugin.GetTweakById(hidden);
                                 if (tweak == null) continue;
                                 if (tweak is IDisabledTweak) ImGui.PushStyleColor(ImGuiCol.Text, ImGuiColors.DalamudGrey);
-                                if (ImGui.Button($"S##unhideTweak_{tweak.Key}", new Vector2(23) * ImGui.GetIO().FontGlobalScale)) {
+                                if (ImGui.Button($"S##unhideTweak_{tweak.Key}", UiScale.Px(23, 23))) {
                                     removeKey = hidden;
                                 }
                                 if (ImGui.IsItemHovered()) {

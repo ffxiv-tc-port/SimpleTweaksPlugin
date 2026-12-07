@@ -144,8 +144,13 @@ public class Changelog : Window {
     public Changelog() : base("###simpleTweaksChangelog") {
         CurrentVersion = Assembly.GetExecutingAssembly().GetName().Version;
         UpdateWindowName();
-        Size = ImGuiHelpers.ScaledVector2(600, 600);
         SizeCondition = ImGuiCond.FirstUseEver;
+    }
+
+    public override void PreDraw() {
+        base.PreDraw();
+        // Window 套用 Size 時會再乘 GlobalScale，所以這裡只給字級比（原本用 ScaledVector2 等於 GlobalScale 乘兩次）。
+        Size = UiScale.WindowSize(600, 600);
     }
 
     public void UpdateWindowName() {
@@ -377,7 +382,7 @@ public class Changelog : Window {
                         var xAfter = ImGui.GetCursorPosX();
                         ImGui.SameLine();
                         
-                        ImGui.SetCursorPosX(xBefore - ImGui.GetIO().FontGlobalScale * 16);
+                        ImGui.SetCursorPosX(xBefore - UiScale.Px(16));
                         if (ImGui.SmallButton($">###{version}_{tweak.Key}_openSettings")) {
                             SimpleTweaksPlugin.Plugin.ConfigWindow.IsOpen = true;
                             SimpleTweaksPlugin.Plugin.PluginConfig.FocusTweak(tweak);

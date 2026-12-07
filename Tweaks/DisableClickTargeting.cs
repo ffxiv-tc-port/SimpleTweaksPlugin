@@ -44,10 +44,10 @@ public unsafe class DisableClickTargeting : Tweak {
             hasChanged |= ImGui.Checkbox(LocString("SimpleDisableRightClick", "Disable Right Click Targeting"), ref TweakConfig.DisableRightClick);
             hasChanged |= ImGui.Checkbox(LocString("SimpleDisableLeftClick", "Disable Left Click Targeting"), ref TweakConfig.DisableLeftClick);
 
-            ImGui.Dummy(new Vector2(5) * ImGui.GetIO().FontGlobalScale);
+            ImGui.Dummy(UiScale.Px(5, 5));
             hasChanged |= ImGui.Checkbox(LocString("SimpleCombatOnly", "Only disable in combat"), ref TweakConfig.OnlyDisableInCombat);
             hasChanged |= ImGui.Checkbox(LocString("SimplePlayersOnly", "Only disable targeting players"), ref TweakConfig.OnlyDisablePlayers);
-            ImGui.Dummy(new Vector2(10) * ImGui.GetIO().FontGlobalScale);
+            ImGui.Dummy(UiScale.Px(10, 10));
         }
 
         hasChanged |= ImGui.Checkbox(LocString("NameFiltering", "Enable Name Filtering"), ref TweakConfig.UseNameFilter);
@@ -63,18 +63,18 @@ public unsafe class DisableClickTargeting : Tweak {
             var i = 0;
 
             if (ImGui.BeginTable("nameFilterTable", 6)) {
-                ImGui.TableSetupColumn("", ImGuiTableColumnFlags.WidthFixed, 28 * ImGui.GetIO().FontGlobalScale);
+                ImGui.TableSetupColumn("", ImGuiTableColumnFlags.WidthFixed, UiScale.Px(28));
                 ImGui.TableSetupColumn(LocString("NameHeader", "\nName"));
-                ImGui.TableSetupColumn(LocString("LeftHeader", "Disable\nLeft"), ImGuiTableColumnFlags.WidthFixed | ImGuiTableColumnFlags.NoClip, 50 * ImGui.GetIO().FontGlobalScale);
-                ImGui.TableSetupColumn(LocString("RightHeader", "Disable\nRight"), ImGuiTableColumnFlags.WidthFixed | ImGuiTableColumnFlags.NoClip, 50 * ImGui.GetIO().FontGlobalScale);
-                ImGui.TableSetupColumn(LocString("CombatHeader", "Only in\nCombat"), ImGuiTableColumnFlags.WidthFixed | ImGuiTableColumnFlags.NoClip, 50 * ImGui.GetIO().FontGlobalScale);
-                ImGui.TableSetupColumn(LocString("PlayerHeader", "Only\nPlayers"), ImGuiTableColumnFlags.WidthFixed | ImGuiTableColumnFlags.NoClip, 50 * ImGui.GetIO().FontGlobalScale);
+                ImGui.TableSetupColumn(LocString("LeftHeader", "Disable\nLeft"), ImGuiTableColumnFlags.WidthFixed | ImGuiTableColumnFlags.NoClip, UiScale.Px(50));
+                ImGui.TableSetupColumn(LocString("RightHeader", "Disable\nRight"), ImGuiTableColumnFlags.WidthFixed | ImGuiTableColumnFlags.NoClip, UiScale.Px(50));
+                ImGui.TableSetupColumn(LocString("CombatHeader", "Only in\nCombat"), ImGuiTableColumnFlags.WidthFixed | ImGuiTableColumnFlags.NoClip, UiScale.Px(50));
+                ImGui.TableSetupColumn(LocString("PlayerHeader", "Only\nPlayers"), ImGuiTableColumnFlags.WidthFixed | ImGuiTableColumnFlags.NoClip, UiScale.Px(50));
 
                 ImGui.TableHeadersRow();
                 NameFilter deleteNf = null;
                 foreach (var nf in TweakConfig.NameFilters) {
                     ImGui.TableNextColumn();
-                    if (ImGui.Button($"X##namefilter_delete_{++i}", new Vector2(-1, 24 * ImGui.GetIO().FontGlobalScale))) {
+                    if (ImGui.Button($"X##namefilter_delete_{++i}", new Vector2(-1, UiScale.Px(24)))) {
                         deleteNf = nf;
                     }
 

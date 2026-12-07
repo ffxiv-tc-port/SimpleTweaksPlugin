@@ -31,7 +31,7 @@ public unsafe class EquipJobCommand : CommandTweak {
         }
 
         if (ImGui.IsItemHovered()) {
-            ImGui.SetNextWindowSize(new Vector2(280, -1));
+            ImGui.SetNextWindowSize(new Vector2(UiScale.Px(280), -1));
             ImGui.BeginTooltip();
             ImGui.TextWrapped(LocString("PriorityHelp", "Useful when generalizing between classes / jobs (e.g. /equipjob pld gla)", "Allow Priority Tooltip"));
             ImGui.EndTooltip();

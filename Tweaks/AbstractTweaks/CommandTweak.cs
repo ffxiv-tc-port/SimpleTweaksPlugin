@@ -108,7 +108,7 @@ public abstract class CommandTweak : Tweak {
         var show = !withTree || ImGui.TreeNode($"{Loc.T("Command Customization")}##{Key}");
         if (!show) return;
 
-        ImGui.SetNextItemWidth(150 * ImGuiHelpers.GlobalScale);
+        ImGui.SetNextItemWidth(UiScale.Px(150));
         ImGui.InputTextWithHint($"##mainCommand{Key}", Command.StartsWith('/') ? Command : $"/{Command}", ref customMainCommandInput, 32);
 
         ImGui.SameLine();

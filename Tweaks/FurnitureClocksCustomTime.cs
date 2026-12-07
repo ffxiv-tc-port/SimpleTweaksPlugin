@@ -36,10 +36,10 @@ public unsafe class FurnitureClocksCustomTime : Tweak {
             var h = Config.FixedTime / 60;
             var m = Config.FixedTime % 60;
 
-            ImGui.SetNextItemWidth(100 * ImGuiHelpers.GlobalScale);
+            ImGui.SetNextItemWidth(UiScale.Px(100));
             var modified = ImGui.InputInt("##Hour", ref h);
             ImGui.SameLine();
-            ImGui.SetNextItemWidth(100 * ImGuiHelpers.GlobalScale);
+            ImGui.SetNextItemWidth(UiScale.Px(100));
             modified |= ImGui.InputInt(Loc.T("Time"), ref m);
 
             if (modified) {

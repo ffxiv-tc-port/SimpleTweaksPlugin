@@ -134,7 +134,7 @@ public class ChatNameColours : ChatTweaks.SubTweak {
     private bool comboOpen;
 
     protected void DrawConfig() {
-        var buttonSize = new Vector2(22, 22) * ImGui.GetIO().FontGlobalScale;
+        var buttonSize = UiScale.Px(22, 22);
         ImGui.Checkbox(LocString("LegacyColours", "Use old colour limits."), ref Config.LegacyColours);
         if (ImGui.Checkbox(LocString("RandomColours", "Use random colours for unlisted players"), ref Config.RandomColours)) {
             Config.ApplyDefaultColour = false;
@@ -154,8 +154,8 @@ public class ChatNameColours : ChatTweaks.SubTweak {
 
         if (ImGui.BeginTable("forcedPlayerNames", 4)) {
             ImGui.TableSetupColumn("", ImGuiTableColumnFlags.WidthFixed, buttonSize.X);
-            ImGui.TableSetupColumn(LocString("Player Name"), ImGuiTableColumnFlags.WidthFixed, 180 * ImGui.GetIO().FontGlobalScale);
-            ImGui.TableSetupColumn(LocString("Server"), ImGuiTableColumnFlags.WidthFixed, 100 * ImGui.GetIO().FontGlobalScale);
+            ImGui.TableSetupColumn(LocString("Player Name"), ImGuiTableColumnFlags.WidthFixed, UiScale.Px(180));
+            ImGui.TableSetupColumn(LocString("Server"), ImGuiTableColumnFlags.WidthFixed, UiScale.Px(100));
             ImGui.TableSetupColumn("");
 
             ImGui.TableHeadersRow();

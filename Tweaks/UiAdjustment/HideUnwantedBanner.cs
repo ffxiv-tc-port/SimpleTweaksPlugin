@@ -71,10 +71,10 @@ public unsafe class HideUnwantedBanner : UiAdjustments.SubTweak {
         ImGui.Checkbox(Loc.T("Show Preview"), ref TweakConfig.ShowPreview);
         ImGui.SameLine(ImGui.GetItemRectSize().X + 80);
         
-        ImGui.SetNextItemWidth(250 * ImGuiHelpers.GlobalScale);;
+        ImGui.SetNextItemWidth(UiScale.Px(250));;
         if (ImGui.BeginCombo("##customBannerPicker", "Add Other Banner...")) {
             if (seenIds.Count == 0) {
-                ImGui.Dummy(new Vector2(300, 1) * ImGuiHelpers.GlobalScale);
+                ImGui.Dummy(UiScale.Px(300, 1));
                 using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled))) {
                     ImGui.TextWrapped(Loc.T("Banners will be displayed here if they are detected. Come back when you see one you want to block."));
                 }
@@ -84,7 +84,7 @@ public unsafe class HideUnwantedBanner : UiAdjustments.SubTweak {
                 try {
                     var seenIcon = Service.TextureProvider.GetFromGameIcon(b).GetWrapOrDefault();
                     if (seenIcon != null) {
-                        if (ImGui.ImageButton(seenIcon.Handle, ImGuiHelpers.ScaledVector2(seenIcon.Width * 80f / seenIcon.Height, 80))) {
+                        if (ImGui.ImageButton(seenIcon.Handle, UiScale.Px(seenIcon.Width * 80f / seenIcon.Height, 80))) {
                             TweakConfig.HiddenBanners.Add(b);
                             SaveConfig(TweakConfig);
                             seenIds.Remove(b);
@@ -103,7 +103,7 @@ public unsafe class HideUnwantedBanner : UiAdjustments.SubTweak {
                 var enabled = TweakConfig.HiddenBanners.Contains(banner.Id);
                 ImGui.TableNextColumn();
                 if (TweakConfig.ShowPreview) {
-                    ImGui.SetCursorPosY(ImGui.GetCursorPosY() + 50 * ImGuiHelpers.GlobalScale - ImGui.GetTextLineHeightWithSpacing() / 2f);
+                    ImGui.SetCursorPosY(ImGui.GetCursorPosY() + UiScale.Px(50) - ImGui.GetTextLineHeightWithSpacing() / 2f);
                 }
                 
                 if (ImGui.Checkbox($"##bannerToggle_{banner.Id}", ref enabled)) {
@@ -128,7 +128,7 @@ public unsafe class HideUnwantedBanner : UiAdjustments.SubTweak {
                     if (icon == null) {
                         ImGui.Text(banner.Label);
                     } else {
-                        ImGui.Image(icon.Handle, ImGuiHelpers.ScaledVector2(icon.Width * 100f / icon.Height, 100));
+                        ImGui.Image(icon.Handle, UiScale.Px(icon.Width * 100f / icon.Height, 100));
                     }
                 } else {
                     ImGui.Text(banner.Label);

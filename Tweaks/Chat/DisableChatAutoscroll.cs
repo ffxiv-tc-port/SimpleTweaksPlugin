@@ -34,7 +34,7 @@ public unsafe class DisableChatAutoscroll : ChatTweaks.SubTweak {
         hasChanged |= ImGui.Checkbox(Loc.T("Disable Autoscroll in {0}", name), ref panelConfig.Enabled);
 
         if (panelConfig.Enabled) {
-            ImGui.SetNextItemWidth(90 * ImGuiHelpers.GlobalScale);
+            ImGui.SetNextItemWidth(UiScale.Px(90));
             ImGui.Indent();
             hasChanged |= ImGui.InputInt(Loc.T("Minimum messages below scroll"), ref panelConfig.Tolerance);
             ImGui.Unindent();

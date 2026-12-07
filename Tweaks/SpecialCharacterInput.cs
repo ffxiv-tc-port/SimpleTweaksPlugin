@@ -68,7 +68,7 @@ public unsafe class SpecialCharacterInput : Tweak {
             }
 
             using (ImRaii.PushIndent()) {
-                ImGui.SetNextItemWidth(130 * ImGuiHelpers.GlobalScale);
+                ImGui.SetNextItemWidth(UiScale.Px(130));
                 hasChanged |= ImGui.InputInt(Loc.T("Max History"), ref Config.MaxHistory);
             }
         }
@@ -162,7 +162,7 @@ public unsafe class SpecialCharacterInput : Tweak {
             return;
         }
 
-        ImGui.SetNextWindowSizeConstraints(new Vector2(200, 200), new Vector2(float.MaxValue, float.MaxValue));
+        ImGui.SetNextWindowSizeConstraints(UiScale.Px(200, 200), new Vector2(float.MaxValue, float.MaxValue));
         if (!ImGui.Begin($"###SimpleTweaks_{nameof(SpecialCharacterInput)}", ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoSavedSettings)) return;
         
         try {
@@ -222,7 +222,7 @@ public unsafe class SpecialCharacterInput : Tweak {
         if (buttonsPerRow == 0) buttonsPerRow = 1;
 
         var buttonSize = new Vector2(ImGui.GetContentRegionAvail()
-            .X / buttonsPerRow, 32 * ImGuiHelpers.GlobalScale);
+            .X / buttonsPerRow, UiScale.Px(32));
 
         var c = 0;
         for (var i = 0; i < optionArray.Length; i++) {

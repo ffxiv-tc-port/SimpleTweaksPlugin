@@ -38,7 +38,7 @@ public unsafe class LargeCooldownCounter : UiAdjustments.SubTweak {
             ImGui.PushStyleColor(ImGuiCol.Border, 0x880000FF);
             ImGui.PushStyleVar(ImGuiStyleVar.ChildBorderSize, 3);
             if (ImGui.BeginChild("setting_warning", new Vector2(ImGui.GetContentRegionAvail().X, textSize.Y + ImGui.GetStyle().WindowPadding.Y * 2), true)) {
-                if (ImGui.Button(Loc.T("Apply Config") + "##largeCooldownFixButton", textSize with { X = 100 * ImGuiHelpers.GlobalScale })) {
+                if (ImGui.Button(Loc.T("Apply Config") + "##largeCooldownFixButton", textSize with { X = UiScale.Px(100) })) {
                     Service.GameConfig.Set(UiConfigOption.HotbarDispRecastTimeDispType, 1);
                 }
 
@@ -51,7 +51,7 @@ public unsafe class LargeCooldownCounter : UiAdjustments.SubTweak {
             ImGui.EndChild();
         }
 
-        ImGui.SetNextItemWidth(160 * ImGui.GetIO().FontGlobalScale);
+        ImGui.SetNextItemWidth(UiScale.Px(160));
         if (ImGui.BeginCombo(LocString("Font") + "###st_uiAdjustment_largeCooldownCounter_fontSelect", $"{Config.Font}")) {
             foreach (var f in (FontType[])Enum.GetValues(typeof(FontType))) {
                 if ((byte)f >= 4) continue;
@@ -64,7 +64,7 @@ public unsafe class LargeCooldownCounter : UiAdjustments.SubTweak {
             ImGui.EndCombo();
         }
 
-        ImGui.SetNextItemWidth(160 * ImGui.GetIO().FontGlobalScale);
+        ImGui.SetNextItemWidth(UiScale.Px(160));
         hasChanged |= ImGui.SliderInt(LocString("Font Size Adjust") + "##st_uiAdjustment_largEcooldownCounter_fontSize", ref Config.FontSizeAdjust, -15, 30);
         hasChanged |= ImGui.ColorEdit4(LocString("Text Colour") + "##largeCooldownCounter", ref Config.CooldownColour);
         hasChanged |= ImGui.ColorEdit4(LocString("Edge Colour") + "##largeCooldownCounter", ref Config.CooldownEdgeColour);

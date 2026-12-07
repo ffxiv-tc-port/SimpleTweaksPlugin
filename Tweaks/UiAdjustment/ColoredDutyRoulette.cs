@@ -48,7 +48,7 @@ public unsafe partial class ColoredDutyRoulette : UiAdjustments.SubTweak {
         if (ImGui.ColorEdit4(Loc.T("Completed Color"), ref TweakConfig.CompleteColor, ImGuiColorEditFlags.NoInputs | ImGuiColorEditFlags.AlphaPreviewHalf)) SaveConfig(TweakConfig);
         if (ImGui.ColorEdit4(Loc.T("Incomplete Color"), ref TweakConfig.IncompleteColor, ImGuiColorEditFlags.NoInputs | ImGuiColorEditFlags.AlphaPreviewHalf)) SaveConfig(TweakConfig);
 
-        ImGuiHelpers.ScaledDummy(5.0f);
+        ImGui.Dummy(UiScale.Px(5.0f, 5.0f));
         
         ImGui.Text(Loc.T("Duty Selection"));
         ImGui.Separator();

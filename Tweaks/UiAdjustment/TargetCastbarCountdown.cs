@@ -62,9 +62,9 @@ public unsafe class TargetCastbarCountdown : UiAdjustments.SubTweak {
         if (TweakConfig.PrimaryTargetEnabled) {
             using (ImRaii.PushIndent()) {
                 hasChanged |= DrawCombo(ref TweakConfig.CastbarPosition, "Primary Target");
-                ImGui.SetNextItemWidth(250 * ImGuiHelpers.GlobalScale);
+                ImGui.SetNextItemWidth(UiScale.Px(250));
                 hasChanged |= ImGui.DragFloat2("Position Offset##primary", ref TweakConfig.Offset);
-                ImGui.SetNextItemWidth(250 * ImGuiHelpers.GlobalScale);
+                ImGui.SetNextItemWidth(UiScale.Px(250));
                 hasChanged |= ImGui.SliderInt(Loc.T("Font Size") + "##primary", ref TweakConfig.FontSize, 8, 30);
             }
         }
@@ -74,9 +74,9 @@ public unsafe class TargetCastbarCountdown : UiAdjustments.SubTweak {
         if (TweakConfig.FocusTargetEnabled) {
             using (ImRaii.PushIndent()) {
                 hasChanged |= DrawCombo(ref TweakConfig.FocusTargetPosition, "Focus Target");
-                ImGui.SetNextItemWidth(250 * ImGuiHelpers.GlobalScale);
+                ImGui.SetNextItemWidth(UiScale.Px(250));
                 hasChanged |= ImGui.DragFloat2("Position Offset##focus", ref TweakConfig.FocusOffset);
-                ImGui.SetNextItemWidth(250 * ImGuiHelpers.GlobalScale);
+                ImGui.SetNextItemWidth(UiScale.Px(250));
                 hasChanged |= ImGui.SliderInt(Loc.T("Font Size") + "##focus", ref TweakConfig.FocusFontSize, 8, 30);
             }
         }
@@ -86,7 +86,7 @@ public unsafe class TargetCastbarCountdown : UiAdjustments.SubTweak {
     }
 
     private bool DrawCombo(ref NodePosition setting, string label) {
-        ImGui.SetNextItemWidth(250 * ImGuiHelpers.GlobalScale);
+        ImGui.SetNextItemWidth(UiScale.Px(250));
         if (ImGui.BeginCombo(label, setting.ToString())) {
             foreach (var direction in Enum.GetValues<NodePosition>()) {
                 if (ImGui.Selectable(direction.ToString(), setting == direction)) {

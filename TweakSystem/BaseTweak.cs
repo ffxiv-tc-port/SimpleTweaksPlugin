@@ -397,7 +397,7 @@ public abstract class BaseTweak {
                     }
                 } else if (f.FieldType == typeof(int)) {
                     var v = (int)f.GetValue(configObj);
-                    ImGui.SetNextItemWidth(attr.EditorSize == -1 ? -1 : attr.EditorSize * ImGui.GetIO().FontGlobalScale);
+                    ImGui.SetNextItemWidth(attr.EditorSize == -1 ? -1 : UiScale.Px(attr.EditorSize));
                     var e = attr.IntType switch {
                         TweakConfigOptionAttribute.IntEditType.Slider => ImGui.SliderInt($"{localizedName}##{f.Name}_{this.GetType().Name}_{configOptionIndex++}", ref v, attr.IntMin, attr.IntMax),
                         TweakConfigOptionAttribute.IntEditType.Drag => ImGui.DragInt($"{localizedName}##{f.Name}_{this.GetType().Name}_{configOptionIndex++}", ref v, 1f, attr.IntMin, attr.IntMax),
@@ -421,7 +421,7 @@ public abstract class BaseTweak {
                 } else if (f.FieldType.IsEnum) {
                     var v = (Enum)f.GetValue(configObj);
 
-                    if (attr.EditorSize != int.MinValue) ImGui.SetNextItemWidth(attr.EditorSize == -1 ? -1 : attr.EditorSize * ImGui.GetIO().FontGlobalScale);
+                    if (attr.EditorSize != int.MinValue) ImGui.SetNextItemWidth(attr.EditorSize == -1 ? -1 : UiScale.Px(attr.EditorSize));
 
                     if (ImGui.BeginCombo($"{localizedName}##{f.Name}_{this.GetType().Namespace}_{configOptionIndex++}", $"{v.GetLocalizedDescription()}")) {
                         foreach (var eV in f.FieldType.GetEnumValues()) {

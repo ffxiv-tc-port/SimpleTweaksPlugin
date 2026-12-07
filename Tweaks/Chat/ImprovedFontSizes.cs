@@ -88,8 +88,8 @@ public unsafe class ImprovedFontSizes : ChatTweaks.SubTweak {
         }
 
         if (ImGui.BeginTable("extendedChatSettingsTable", 3, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg)) {
-            ImGui.TableSetupColumn("Panel", ImGuiTableColumnFlags.WidthFixed, 120 * ImGuiHelpers.GlobalScale);
-            ImGui.TableSetupColumn("Font Size", ImGuiTableColumnFlags.WidthFixed, 180 * ImGuiHelpers.GlobalScale);
+            ImGui.TableSetupColumn("Panel", ImGuiTableColumnFlags.WidthFixed, UiScale.Px(120));
+            ImGui.TableSetupColumn("Font Size", ImGuiTableColumnFlags.WidthFixed, UiScale.Px(180));
             ImGui.TableSetupColumn("", ImGuiTableColumnFlags.WidthStretch);
             ImGui.TableHeadersRow();
 

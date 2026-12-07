@@ -23,7 +23,7 @@ public unsafe class ImprovedSentMessageHistory : Tweak {
     }
     
     protected void DrawConfig() {
-        ImGui.SetNextItemWidth(250 * ImGuiHelpers.GlobalScale);
+        ImGui.SetNextItemWidth(UiScale.Px(250));
         if (ImGui.SliderInt(Loc.T("Max messages in history"), ref TweakConfig.MaxHistory, 0, 100)) {
             if (TweakConfig.MaxHistory < 0) TweakConfig.MaxHistory = 0;
         }

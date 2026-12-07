@@ -45,11 +45,11 @@ namespace SimpleTweaksPlugin.Tweaks.UiAdjustment {
 
             if (!Config.Hide || Config.ShowInCombat) {
                 var offsetChanged = false;
-                ImGui.SetNextItemWidth(100 * ImGui.GetIO().FontGlobalScale);
+                ImGui.SetNextItemWidth(UiScale.Px(100));
                 offsetChanged |= ImGui.InputInt(Loc.T("Horizontal Offset") + "##offsetPosition", ref Config.OffsetXPosition, 1);
-                ImGui.SetNextItemWidth(100 * ImGui.GetIO().FontGlobalScale);
+                ImGui.SetNextItemWidth(UiScale.Px(100));
                 offsetChanged |= ImGui.InputInt(Loc.T("Vertical Offset") + "##offsetPosition", ref Config.OffsetYPosition, 1);
-                ImGui.SetNextItemWidth(200 * ImGui.GetIO().FontGlobalScale);
+                ImGui.SetNextItemWidth(UiScale.Px(200));
                 offsetChanged |= ImGui.SliderFloat("##toastScale", ref Config.Scale, 0.1f, 5f, "Toast Scale: %.1fx");
                 if (offsetChanged) {
                     var toastNode = GetToastNode(2);

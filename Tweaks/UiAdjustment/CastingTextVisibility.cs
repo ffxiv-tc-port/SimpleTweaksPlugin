@@ -80,15 +80,15 @@ internal unsafe class CastingTextVisibility : UiAdjustments.SubTweak
             ImGui.DragInt(Loc.T("Height Padding") + "##FocusTarget", ref Config.FocusBackgroundHeightPadding, 0.6f, -10, 30);
             ImGui.DragInt(Loc.T("Font Size") + "##FocusTarget", ref Config.FocusFontSize, 0.4f, 12, 80);
 
-            ImGui.VSliderFloat("##FocusTargetY", new Vector2(20, 160) * ImGuiHelpers.GlobalScale, ref Config.FocusPosition.Y, -80f, 80f, "");
-            ImGui.SetNextItemWidth(160 * ImGuiHelpers.GlobalScale);
+            ImGui.VSliderFloat("##FocusTargetY", UiScale.Px(20, 160), ref Config.FocusPosition.Y, -80f, 80f, "");
+            ImGui.SetNextItemWidth(UiScale.Px(160));
             ImGui.SameLine();
             ImGui.SetCursorPosX(ImGui.GetCursorPosX() - 6);
-            ImGui.SetCursorPosY(ImGui.GetCursorPosY() + 69 * ImGuiHelpers.GlobalScale);
+            ImGui.SetCursorPosY(ImGui.GetCursorPosY() + UiScale.Px(69));
             ImGui.SliderFloat(Loc.T("Position") + "##FocusTargetX", ref Config.FocusPosition.X, -120f, 220f, "", ImGuiSliderFlags.NoInput);
             ImGui.SameLine();
-            ImGui.SetCursorPosX(ImGui.GetCursorPosX() - 200 * ImGuiHelpers.GlobalScale);
-            ImGui.SetCursorPosY(ImGui.GetCursorPosY() + 20 * ImGuiHelpers.GlobalScale);
+            ImGui.SetCursorPosX(ImGui.GetCursorPosX() - UiScale.Px(200));
+            ImGui.SetCursorPosY(ImGui.GetCursorPosY() + UiScale.Px(20));
             ImGui.Checkbox(Loc.T("Right Align") + "##FocusAlign", ref Config.FocusRightAlign);
 
             ImGui.Unindent();
@@ -107,15 +107,15 @@ internal unsafe class CastingTextVisibility : UiAdjustments.SubTweak
             ImGui.DragInt(Loc.T("Height Padding") + "##Target", ref Config.TargetBackgroundHeightPadding, 0.6f, -10, 30);
             ImGui.DragInt(Loc.T("Font Size") + "##Target", ref Config.TargetFontSize, 0.4f, 12, 80);
 
-            ImGui.VSliderFloat("##TargetY", new Vector2(20, 160) * ImGuiHelpers.GlobalScale, ref Config.TargetPosition.Y, -80f, 120f, "");
-            ImGui.SetNextItemWidth(160 * ImGuiHelpers.GlobalScale);            
+            ImGui.VSliderFloat("##TargetY", UiScale.Px(20, 160), ref Config.TargetPosition.Y, -80f, 120f, "");
+            ImGui.SetNextItemWidth(UiScale.Px(160));            
             ImGui.SameLine();
             ImGui.SetCursorPosX(ImGui.GetCursorPosX() - 6 );
-            ImGui.SetCursorPosY(ImGui.GetCursorPosY() + 69 * ImGuiHelpers.GlobalScale);
+            ImGui.SetCursorPosY(ImGui.GetCursorPosY() + UiScale.Px(69));
             ImGui.SliderFloat(Loc.T("Position") + "##TargetX", ref Config.TargetPosition.X, -180f, 460f, "", ImGuiSliderFlags.NoInput);
             ImGui.SameLine();
-            ImGui.SetCursorPosX(ImGui.GetCursorPosX() - 200 * ImGuiHelpers.GlobalScale);
-            ImGui.SetCursorPosY(ImGui.GetCursorPosY() + 20 * ImGuiHelpers.GlobalScale);
+            ImGui.SetCursorPosX(ImGui.GetCursorPosX() - UiScale.Px(200));
+            ImGui.SetCursorPosY(ImGui.GetCursorPosY() + UiScale.Px(20));
             ImGui.Checkbox(Loc.T("Right Align") + "##TargetAlign", ref Config.TargetRightAlign);
 
             ImGui.Unindent();

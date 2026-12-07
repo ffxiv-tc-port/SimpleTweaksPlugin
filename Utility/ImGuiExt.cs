@@ -154,7 +154,7 @@ public static class ImGuiExt {
 
         var id = ImGui.GetID(label);
 
-        ImGui.SetNextItemWidth(24 * ImGui.GetIO().FontGlobalScale);
+        ImGui.SetNextItemWidth(UiScale.Px(24));
 
         ImGui.PushStyleColor(ImGuiCol.FrameBg, Common.UiColorToVector4(glowOnly ? currentColor.Light : currentColor.Dark));
         ImGui.PushStyleColor(ImGuiCol.FrameBgHovered, Common.UiColorToVector4(glowOnly ? currentColor.Light : currentColor.Dark));

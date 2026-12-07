@@ -35,8 +35,8 @@ public unsafe class ScreenshotFileName : Tweak {
 
         if (!ImGui.CollapsingHeader(Loc.T("Placeholders"))) return;
         if (ImGui.BeginTable("Placeholders", 3, ImGuiTableFlags.Borders | ImGuiTableFlags.Resizable | ImGuiTableFlags.NoSavedSettings)) {
-            ImGui.TableSetupColumn("Placeholder", ImGuiTableColumnFlags.WidthFixed, 80 * ImGui.GetIO().FontGlobalScale);
-            ImGui.TableSetupColumn("Value", ImGuiTableColumnFlags.WidthFixed, 140 * ImGui.GetIO().FontGlobalScale);
+            ImGui.TableSetupColumn("Placeholder", ImGuiTableColumnFlags.WidthFixed, UiScale.Px(80));
+            ImGui.TableSetupColumn("Value", ImGuiTableColumnFlags.WidthFixed, UiScale.Px(140));
             ImGui.TableSetupColumn("Description", ImGuiTableColumnFlags.WidthStretch);
             ImGui.TableHeadersRow();
             foreach (var ph in ValidPlaceholderFormats) {

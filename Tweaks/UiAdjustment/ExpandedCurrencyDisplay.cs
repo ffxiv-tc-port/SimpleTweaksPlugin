@@ -90,10 +90,10 @@ public unsafe class ExpandedCurrencyDisplay : UiAdjustments.SubTweak {
         
         DrawGridConfig();
 
-        ImGuiHelpers.ScaledDummy(5.0f);
+        ImGui.Dummy(UiScale.Px(5.0f, 5.0f));
         DrawAddCurrency();
         
-        ImGuiHelpers.ScaledDummy(5.0f);
+        ImGui.Dummy(UiScale.Px(5.0f, 5.0f));
         DrawCurrencies();
     }
     
@@ -455,7 +455,7 @@ public unsafe class ExpandedCurrencyDisplay : UiAdjustments.SubTweak {
         }
         ImGuiComponents.HelpMarker(Loc.T("To track HQ items such as Tinctures or Foods, enable 'HQ Item'"));
 
-        if (ImGui.BeginChild("###SearchResultChild", new Vector2(regionSize.X * 2.0f / 3.0f, 100.0f * ImGuiHelpers.GlobalScale), true)) {
+        if (ImGui.BeginChild("###SearchResultChild", new Vector2(regionSize.X * 2.0f / 3.0f, UiScale.Px(100.0f)), true)) {
             if (searchedItems.Count == 0) {
                 var innerRegion = ImGui.GetContentRegionAvail();
                 const string text = "Search for Items Above";
@@ -484,7 +484,7 @@ public unsafe class ExpandedCurrencyDisplay : UiAdjustments.SubTweak {
                     }
                     ImGui.SameLine();
                     
-                    ImGui.Image(icon.Handle, new Vector2(23.0f, 23.0f));
+                    ImGui.Image(icon.Handle, UiScale.Px(23.0f, 23.0f));
                     ImGui.SameLine();
                     
                     ImGui.TextUnformatted($"{item.RowId:D6} - {item.Name.ExtractText()}");
@@ -557,7 +557,7 @@ public unsafe class ExpandedCurrencyDisplay : UiAdjustments.SubTweak {
             ImGui.SameLine();
             
             if (TweakConfig.DisplayDirection is Direction.Left or Direction.Right && TweakConfig.Grid == false) {
-                ImGui.SetNextItemWidth(120 * ImGuiHelpers.GlobalScale);
+                ImGui.SetNextItemWidth(UiScale.Px(120));
                 ImGui.DragFloat($"##spacing_{index}", ref currency.HorizontalSpacing, 0.5f, currency.HorizontalSpacing - 100, currency.HorizontalSpacing + 100, "Spacing: %.0f");
                 ImGui.SameLine();
             }
@@ -567,13 +567,13 @@ public unsafe class ExpandedCurrencyDisplay : UiAdjustments.SubTweak {
             }).GetWrapOrDefault();
             
             if (icon is not null) {
-                ImGui.Image(icon.Handle, new Vector2(23.0f, 23.0f));
+                ImGui.Image(icon.Handle, UiScale.Px(23.0f, 23.0f));
                 ImGui.SameLine();
             }
             if (currency.UseCustomPosition) {
                 
                 var p = currency.CustomPosition;
-                ImGui.SetNextItemWidth(200 * ImGuiHelpers.GlobalScale);
+                ImGui.SetNextItemWidth(UiScale.Px(200));
                 if (ImGui.DragFloat2($"##position_{index}", ref p)) {
                     currency.CustomPosition = p;
                 }

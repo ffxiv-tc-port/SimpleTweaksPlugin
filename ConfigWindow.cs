@@ -13,9 +13,14 @@ namespace SimpleTweaksPlugin;
 
 public class ConfigWindow : SimpleWindow {
     public ConfigWindow() : base("Simple Tweaks Config") {
-        Size = new Vector2(600, 400);
-        SizeConstraints = new WindowSizeConstraints() { MinimumSize = new Vector2(600, 200), MaximumSize = new Vector2(float.MaxValue, float.MaxValue), };
         SizeCondition = ImGuiCond.FirstUseEver;
+    }
+
+    public override void PreDraw() {
+        base.PreDraw();
+        // Window 套用 Size／SizeConstraints 時會再乘 GlobalScale，這裡先除掉，只留字級比。
+        Size = UiScale.WindowSize(600, 400);
+        SizeConstraints = new WindowSizeConstraints() { MinimumSize = UiScale.WindowSize(600, 200), MaximumSize = new Vector2(float.MaxValue, float.MaxValue), };
     }
 
     private DateTime? easterDate;

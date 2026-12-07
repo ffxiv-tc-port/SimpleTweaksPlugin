@@ -42,10 +42,10 @@ public class TryOnCorrectItem : Tweak {
 
         List<string> removalQueue = [];
 
-        ImGui.TableSetupColumn("Window", ImGuiTableColumnFlags.WidthFixed, 180 * ImGui.GetIO().FontGlobalScale);
-        ImGui.TableSetupColumn("No Modifier", ImGuiTableColumnFlags.WidthFixed, 130 * ImGui.GetIO().FontGlobalScale);
-        ImGui.TableSetupColumn("Holding Shift", ImGuiTableColumnFlags.WidthFixed, 130 * ImGui.GetIO().FontGlobalScale);
-        ImGui.TableSetupColumn("Manage", ImGuiTableColumnFlags.WidthFixed, 80 * ImGui.GetIO().FontGlobalScale);
+        ImGui.TableSetupColumn("Window", ImGuiTableColumnFlags.WidthFixed, UiScale.Px(180));
+        ImGui.TableSetupColumn("No Modifier", ImGuiTableColumnFlags.WidthFixed, UiScale.Px(130));
+        ImGui.TableSetupColumn("Holding Shift", ImGuiTableColumnFlags.WidthFixed, UiScale.Px(130));
+        ImGui.TableSetupColumn("Manage", ImGuiTableColumnFlags.WidthFixed, UiScale.Px(80));
 
         ImGui.TableHeadersRow();
 

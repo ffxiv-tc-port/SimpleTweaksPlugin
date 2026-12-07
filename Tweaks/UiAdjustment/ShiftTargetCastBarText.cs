@@ -26,8 +26,8 @@ namespace SimpleTweaksPlugin.Tweaks.UiAdjustment {
         protected void DrawConfig(ref bool changed)
         {
             {
-                var bSize = buttonSize * ImGui.GetIO().FontGlobalScale;
-                ImGui.SetNextItemWidth(90 * ImGui.GetIO().FontGlobalScale);
+                var bSize = UiScale.Px(buttonSize);
+                ImGui.SetNextItemWidth(UiScale.Px(90));
                 if (ImGui.InputInt($"###{GetType().Name}_Offset", ref LoadedConfig.Offset))
                 {
                     if (LoadedConfig.Offset > MaxOffset) LoadedConfig.Offset = MaxOffset;

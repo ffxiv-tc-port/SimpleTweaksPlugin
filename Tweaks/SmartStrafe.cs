@@ -41,7 +41,7 @@ internal class SmartStrafe : Tweak {
 
     private bool DrawModeSelector(string label, ref Mode selectedMode) {
         var changed = false;
-        ImGui.SetNextItemWidth(200);
+        ImGui.SetNextItemWidth(UiScale.Px(200));
         if (ImGui.BeginCombo(label, GetModeLabel(selectedMode))) {
             foreach (var mode in Enum.GetValues<Mode>()) {
                 if (ImGui.Selectable(GetModeLabel(mode), mode == selectedMode)) {

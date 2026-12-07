@@ -47,7 +47,7 @@ public class CommandAlias : Tweak {
     protected void DrawConfig(ref bool change) {
         ImGui.Text(LocString("Instruction", "Add list of command alias. Do not start command with the '/'\nThese aliases, by design, do not work with macros."));
         if (ImGui.IsItemHovered()) {
-            ImGui.SetNextWindowSize(new Vector2(280, -1));
+            ImGui.SetNextWindowSize(new Vector2(UiScale.Px(280), -1));
             ImGui.BeginTooltip();
             ImGui.TextWrapped(LocString("MacroHelp", "Aliases are not supported in macros to prevent them from being sent to the server in the event you back them up on server.\nPlease use the original command in your macros.", "Macro Help Tooltip"));
             ImGui.EndTooltip();
@@ -55,11 +55,10 @@ public class CommandAlias : Tweak {
 
         ImGui.Separator();
         ImGui.Columns(5);
-        var s = ImGui.GetIO().FontGlobalScale;
-        ImGui.SetColumnWidth(0, 60 * s);
-        ImGui.SetColumnWidth(1, 150 * s);
-        ImGui.SetColumnWidth(2, 150 * s);
-        ImGui.SetColumnWidth(3, 50 * s);
+        ImGui.SetColumnWidth(0, UiScale.Px(60));
+        ImGui.SetColumnWidth(1, UiScale.Px(150));
+        ImGui.SetColumnWidth(2, UiScale.Px(150));
+        ImGui.SetColumnWidth(3, UiScale.Px(50));
         ImGui.Text(LocString("\nEnabled"));
         ImGui.NextColumn();
         ImGui.Text(LocString("\nInput Command"));

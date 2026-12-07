@@ -56,7 +56,7 @@ public unsafe class CastBarAdjustments : UiAdjustments.SubTweak {
             hasChanged |= ImGuiExt.HorizontalAlignmentSelector(LocString("Align Countdown Text"), ref Config.AlignCounter);
 
             ImGui.SetCursorPosX(configAlignmentX);
-            ImGui.SetNextItemWidth(200 * ImGui.GetIO().FontGlobalScale);
+            ImGui.SetNextItemWidth(UiScale.Px(200));
             hasChanged |= ImGui.SliderFloat2(LocString("Offset") + "##offsetCounterPosition", ref Config.OffsetCounter, -100, 100, $"%.0f");
             Config.OffsetCounter = Vector2.Clamp(Config.OffsetCounter, new Vector2(-100), new Vector2(100));
         }
@@ -68,7 +68,7 @@ public unsafe class CastBarAdjustments : UiAdjustments.SubTweak {
             ImGui.SetCursorPosX(configAlignmentX);
             hasChanged |= ImGuiExt.HorizontalAlignmentSelector(LocString("Align Ability Name"), ref Config.AlignName);
             ImGui.SetCursorPosX(configAlignmentX);
-            ImGui.SetNextItemWidth(200 * ImGui.GetIO().FontGlobalScale);
+            ImGui.SetNextItemWidth(UiScale.Px(200));
 
             hasChanged |= ImGui.SliderFloat2(LocString("Offset") + "##offsetNamePosition", ref Config.OffsetName, -100, 100, "%.0f");
             Config.OffsetName = Vector2.Clamp(Config.OffsetName, new Vector2(-100), new Vector2(100));
@@ -82,9 +82,9 @@ public unsafe class CastBarAdjustments : UiAdjustments.SubTweak {
             if (Config.ClassicSlideCast) {
                 ImGui.Indent();
                 ImGui.Indent();
-                ImGui.SetNextItemWidth(100 * ImGui.GetIO().FontGlobalScale);
+                ImGui.SetNextItemWidth(UiScale.Px(100));
                 hasChanged |= ImGui.SliderInt(LocString("Width"), ref Config.ClassicSlideCastWidth, 1, 10);
-                ImGui.SetNextItemWidth(100 * ImGui.GetIO().FontGlobalScale);
+                ImGui.SetNextItemWidth(UiScale.Px(100));
                 hasChanged |= ImGui.SliderInt(LocString("Extra Height"), ref Config.ClassicSlideCastOverHeight, 0, 20);
 
                 ImGui.Unindent();
@@ -98,7 +98,7 @@ public unsafe class CastBarAdjustments : UiAdjustments.SubTweak {
             ImGui.Unindent();
         }
 
-        ImGui.Dummy(new Vector2(5) * ImGui.GetIO().FontGlobalScale);
+        ImGui.Dummy(UiScale.Px(5, 5));
 
         if (hasChanged) {
             UpdateCastBar(null, true);
