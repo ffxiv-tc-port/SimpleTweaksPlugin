@@ -19,6 +19,7 @@ using Newtonsoft.Json;
 using SimpleTweaksPlugin.Events;
 using SimpleTweaksPlugin.Tweaks.AbstractTweaks;
 using SimpleTweaksPlugin.Utility;
+using TcUiKit;
 
 namespace SimpleTweaksPlugin.TweakSystem;
 
@@ -109,7 +110,14 @@ public abstract class BaseTweak {
         return LocString(keyAndFallback, keyAndFallback);
     }
 
+    // 「顯示功能說明」開著時由設定頁在名稱下方攤開；關著時收進名稱旁的說明圖示，譯文只在滑鼠指著時才取。
+    private void DrawDescriptionMarker() {
+        if (PluginConfig.ShowTweakDescriptions || this is IDisabledTweak || string.IsNullOrEmpty(Description)) return;
+        if (TcUi.InfoMarker()) TcUi.Tooltip(LocString("Description", Description, "Tweak Description"));
+    }
+
     private void DrawCommon() {
+        DrawDescriptionMarker();
         if (hasPreviewImage) {
             ImGui.SameLine();
             ImGuiExt.IconButton($"##previewButton", FontAwesomeIcon.Image);

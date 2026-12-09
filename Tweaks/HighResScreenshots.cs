@@ -14,6 +14,7 @@ using Dalamud.Bindings.ImGui;
 using SimpleTweaksPlugin.Debugging;
 using SimpleTweaksPlugin.TweakSystem;
 using SimpleTweaksPlugin.Utility;
+using TcUiKit;
 using Framework = FFXIVClientStructs.FFXIV.Client.System.Framework.Framework;
 
 namespace SimpleTweaksPlugin.Tweaks;
@@ -115,10 +116,10 @@ public unsafe class HighResScreenshots : Tweak {
         }
         
         if (Config.UseReShade) {
+            if (TcUi.InfoMarker()) TcUi.Tooltip(Loc.T("Match your Current Keybind below to your ReShade screenshot keybind.\nWhile this option is enabled and configured, use your regular FFXIV screenshot key to take high-resolution screenshots."));
             ImGui.Indent();
             ImGui.Indent();
 
-            ImGui.TextWrapped(Loc.T("Match your Current Keybind below to your ReShade screenshot keybind.\nWhile this option is enabled and configured, use your regular FFXIV screenshot key to take high-resolution screenshots."));
             ImGui.Spacing();
             var keybindText = new List<string>();
             if (Config.ReShadeCtrl) keybindText.Add("CTRL");

@@ -8,6 +8,7 @@ using Dalamud.Interface.Colors;
 using Dalamud.Bindings.ImGui;
 using SimpleTweaksPlugin.TweakSystem;
 using SimpleTweaksPlugin.Utility;
+using TcUiKit;
 
 // ReSharper disable UnusedMethodReturnValue.Local
 // ReSharper disable UnusedMember.Local
@@ -191,8 +192,7 @@ public partial class KeyInterrupt : Tweak {
 
     protected void DrawConfig(ref bool hasChanged) {
         ImGui.TextColored(ImGuiColors.DalamudRed, Loc.T("WARNING: "));
-        ImGui.SameLine();
-        ImGui.TextWrapped(Loc.T("This Tweak will allow FFXIV to read all keystrokes from your computer while it is running. While care has been taken to ensure that this is done safely (and the game does nothing when it's not in focus), this may trigger certain antivirus or security software. In rare conditions, this Tweak may also cause input lag in other applications while FFXIV is open."));
+        if (TcUi.InfoMarker()) TcUi.Tooltip(Loc.T("This Tweak will allow FFXIV to read all keystrokes from your computer while it is running. While care has been taken to ensure that this is done safely (and the game does nothing when it's not in focus), this may trigger certain antivirus or security software. In rare conditions, this Tweak may also cause input lag in other applications while FFXIV is open."));
         
         ImGui.Spacing();
         
