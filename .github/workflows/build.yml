@@ -11,18 +11,18 @@ jobs:
     runs-on: [windows-2022]
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3.7.0
         with:
           submodules: 'true'
           fetch-depth: 0
       
       - name: Setup MSBuild
-        uses: microsoft/setup-msbuild@v1.1.1
+        uses: microsoft/setup-msbuild@b381dbabab030b2d16c2c87be6e0fdfadb75628a # branch v1.1.1@2026-12-09
         with:
           vs-prerelease: true
         
       - name: Setup NuGet
-        uses: NuGet/setup-nuget@v1.0.5
+        uses: NuGet/setup-nuget@04b0c2b8d1b97922f67eca497d7cf0bf17b8ffe1 # v1.0.5
         
       - name: Restore NuGet Packages [Release]
         if: "contains(github.event.head_commit.message, '[release]')"
@@ -89,6 +89,6 @@ jobs:
           Expand-Archive -Force ./bin/x64/Debug/SimpleTweaksPlugin/latest.zip ./Artifact
           
       - name: Upload Build Artifact
-        uses: actions/upload-artifact@v2.2.1
+        uses: actions/upload-artifact@726a6dcd0199f578459862705eed35cda05af50b # v2.2.1
         with:
           path: ./Artifact/*
