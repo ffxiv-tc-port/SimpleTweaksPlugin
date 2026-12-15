@@ -60,8 +60,8 @@ namespace SimpleTweaksPlugin.Tweaks.UiAdjustment {
         protected void DrawConfig(ref bool hasChanged) {
             statusSheet ??= Service.Data.GetExcelSheet<Lumina.Excel.Sheets.Status>().ToDictionary(row => (ushort)row.RowId, row => row);
 
-            ImGui.Text("Limiting:");
-            ImGui.SetNextItemWidth(100 * ImGui.GetIO().FontGlobalScale);
+            ImGui.Text(Loc.T("Limiting:"));
+            ImGui.SetNextItemWidth(UiScale.Px(100));
             if (ImGui.InputInt(LocString("NbStatusEffects", "Number of status effects displayed (default 30)##nbStatusEffectsDisplayed"), ref Config.NbStatusEffects, 1)) {
                 hasChanged = true;
                 Config.NbStatusEffects = Config.NbStatusEffects switch {
@@ -74,7 +74,7 @@ namespace SimpleTweaksPlugin.Tweaks.UiAdjustment {
             hasChanged |= ImGui.Checkbox(LocString("LimitOnlyInCombat", "Only limit in combat##LimitOnlyInCombat"), ref Config.LimitOnlyInCombat);
 
             ImGui.Separator();
-            ImGui.Text("Filtering:");
+            ImGui.Text(Loc.T("Filtering:"));
             ImGui.TextColored(ImGuiColors.DalamudGrey, "Note: Your status effects will never be filtered and the filtering is disabled in PvP and on you.");
             hasChanged |= ImGui.Checkbox(LocString("FilterOnlyInCombat", "Only filter in combat##FilterOnlyInCombat"), ref Config.FilterOnlyInCombat);
             hasChanged |= ImGui.Checkbox(LocString("FilterTarget", "Filter target##FilterTarget"), ref Config.FilterTarget);
@@ -84,30 +84,30 @@ namespace SimpleTweaksPlugin.Tweaks.UiAdjustment {
             ImGui.SameLine();
             ImGui.TextColored(ImGuiColors.DalamudGrey, "(?)");
             if (ImGui.IsItemHovered()) {
-                ImGui.SetTooltip("This should only display relevant status for you.\nIf you find one that should be filtered but is not, please report it\nby using the feedback button or by pinging Aireil in goat place Discord.");
+                ImGui.SetTooltip(Loc.T("This should only display relevant status for you.\nIf you find one that should be filtered but is not, please report it\nby using the feedback button or by pinging Aireil in goat place Discord."));
             }
 
             ImGui.SameLine();
-            if (ImGui.Button("Personal Status List##PersonalStatusList")) {
+            if (ImGui.Button(Loc.T("Personal Status List") + "##PersonalStatusList")) {
                 ImGui.OpenPopup("PersonalStatusList");
             }
 
             DrawPersonalStatusListPopup();
 
-            ImGui.Text("Custom filtered status (added to the setting above):");
+            ImGui.Text(Loc.T("Custom filtered status (added to the setting above):"));
 
             var ySize = 23.0f + (25.0f * Config.FilteredStatusCustom.Count);
             if (ySize > 125.0f) {
                 ySize = 125.0f;
             }
 
-            if (statusSheet != null && ImGui.BeginTable("##FilteredStatusCustom", 4, ImGuiTableFlags.BordersInnerH | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.ScrollY, new Vector2(-1, ySize * ImGuiHelpers.GlobalScale))) {
+            if (statusSheet != null && ImGui.BeginTable("##FilteredStatusCustom", 4, ImGuiTableFlags.BordersInnerH | ImGuiTableFlags.BordersInnerV | ImGuiTableFlags.ScrollY, new Vector2(-1, UiScale.Px(ySize)))) {
                 ImGui.TableSetupScrollFreeze(0, 1);
 
                 ImGui.TableSetupColumn("Status ID");
-                ImGui.TableSetupColumn("Icon", ImGuiTableColumnFlags.WidthFixed, 25 * ImGuiHelpers.GlobalScale);
+                ImGui.TableSetupColumn("Icon", ImGuiTableColumnFlags.WidthFixed, UiScale.Px(25));
                 ImGui.TableSetupColumn("Name");
-                ImGui.TableSetupColumn("", ImGuiTableColumnFlags.WidthFixed, 20 * ImGuiHelpers.GlobalScale);
+                ImGui.TableSetupColumn("", ImGuiTableColumnFlags.WidthFixed, UiScale.Px(20));
 
                 ImGui.TableHeadersRow();
 
@@ -120,7 +120,7 @@ namespace SimpleTweaksPlugin.Tweaks.UiAdjustment {
 
                     ImGui.TableNextColumn();
                     var statusIconTex = Service.TextureProvider.GetFromGameIcon(new GameIconLookup(statusSheet[statusId].Icon)).GetWrapOrEmpty();
-                    var scale = (25 * ImGuiHelpers.GlobalScale) / statusIconTex.Height;
+                    var scale = (UiScale.Px(25)) / statusIconTex.Height;
                     ImGui.Image(statusIconTex.Handle, new Vector2(statusIconTex.Width * scale, statusIconTex.Height * scale));
 
                     ImGui.TableNextColumn();
@@ -185,7 +185,7 @@ namespace SimpleTweaksPlugin.Tweaks.UiAdjustment {
                 }
 
                 if (localPlayer == null) {
-                    localPlayer = (GameObject*)Service.ClientState.LocalPlayer?.Address;
+                    localPlayer = (GameObject*)Service.Objects.LocalPlayer?.Address;
                     if (localPlayer == null || localPlayer->EntityId == target->EntityId || (Config.FilterOnlyInCombat && !((Character*)localPlayer)->InCombat) || Service.ClientState.IsPvP) {
                         break;
                     }
@@ -320,7 +320,7 @@ namespace SimpleTweaksPlugin.Tweaks.UiAdjustment {
         }
 
         private bool DrawStatusPopup() {
-            ImGui.SetNextWindowSize(new Vector2(0, 200 * ImGuiHelpers.GlobalScale));
+            ImGui.SetNextWindowSize(new Vector2(0, UiScale.Px(200)));
 
             if (!ImGui.BeginPopup("AddCustomStatus")) {
                 return false;
@@ -360,7 +360,7 @@ namespace SimpleTweaksPlugin.Tweaks.UiAdjustment {
         }
 
         private static void DrawPersonalStatusListPopup() {
-            ImGui.SetNextWindowSize(new Vector2(0, 200 * ImGuiHelpers.GlobalScale));
+            ImGui.SetNextWindowSize(new Vector2(0, UiScale.Px(200)));
 
             if (!ImGui.BeginPopup("PersonalStatusList")) {
                 return;
@@ -384,7 +384,7 @@ namespace SimpleTweaksPlugin.Tweaks.UiAdjustment {
 
                     ImGui.TableNextColumn();
                     var statusIconTex = Service.TextureProvider.GetFromGameIcon(new GameIconLookup(statusSheet[statusId].Icon)).GetWrapOrEmpty();
-                    var scale = (25 * ImGuiHelpers.GlobalScale) / statusIconTex.Height;
+                    var scale = (UiScale.Px(25)) / statusIconTex.Height;
                     ImGui.Image(statusIconTex.Handle, new Vector2(statusIconTex.Width * scale, statusIconTex.Height * scale));
 
                     ImGui.TableNextColumn();

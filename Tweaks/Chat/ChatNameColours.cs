@@ -116,7 +116,7 @@ public class ChatNameColours : ChatTweaks.SubTweak {
                     .Select(dc => new Region.DataCentre {
                         Name = dc.Name.ExtractText(), 
                         Worlds = Service.Data.Excel.GetSheet<World>().Where(w => 
-                            w.DataCenter.RowId == dc.RowId && w.IsPublic
+                            w.DataCenter.RowId == dc.RowId && TaiwanWorlds.IsPlayable(w)
                         ).Select(w => w.Name.ExtractText()).ToList()
                 }).Where(dc => dc.Worlds.Count > 0).ToList()
             };
@@ -125,7 +125,8 @@ public class ChatNameColours : ChatTweaks.SubTweak {
             GetRegion(1, "JP"),
             GetRegion(2, "NA"),
             GetRegion(3, "EU"),
-            GetRegion(4, "OCE")
+            GetRegion(4, "OCE"),
+            GetRegion(TaiwanWorlds.Region, "TW")
         ];
     }
 
@@ -133,7 +134,7 @@ public class ChatNameColours : ChatTweaks.SubTweak {
     private bool comboOpen;
 
     protected void DrawConfig() {
-        var buttonSize = new Vector2(22, 22) * ImGui.GetIO().FontGlobalScale;
+        var buttonSize = UiScale.Px(22, 22);
         ImGui.Checkbox(LocString("LegacyColours", "Use old colour limits."), ref Config.LegacyColours);
         if (ImGui.Checkbox(LocString("RandomColours", "Use random colours for unlisted players"), ref Config.RandomColours)) {
             Config.ApplyDefaultColour = false;
@@ -153,8 +154,8 @@ public class ChatNameColours : ChatTweaks.SubTweak {
 
         if (ImGui.BeginTable("forcedPlayerNames", 4)) {
             ImGui.TableSetupColumn("", ImGuiTableColumnFlags.WidthFixed, buttonSize.X);
-            ImGui.TableSetupColumn(LocString("Player Name"), ImGuiTableColumnFlags.WidthFixed, 180 * ImGui.GetIO().FontGlobalScale);
-            ImGui.TableSetupColumn(LocString("Server"), ImGuiTableColumnFlags.WidthFixed, 100 * ImGui.GetIO().FontGlobalScale);
+            ImGui.TableSetupColumn(LocString("Player Name"), ImGuiTableColumnFlags.WidthFixed, UiScale.Px(180));
+            ImGui.TableSetupColumn(LocString("Server"), ImGuiTableColumnFlags.WidthFixed, UiScale.Px(100));
             ImGui.TableSetupColumn("");
 
             ImGui.TableHeadersRow();
@@ -211,7 +212,7 @@ public class ChatNameColours : ChatTweaks.SubTweak {
 
                     ImGui.SameLine();
                     if (fc.Glow == null) {
-                        if (ImGui.SmallButton($"add glow##addGlow_{fc.PlayerName}@{fc.WorldName}")) {
+                        if (ImGui.SmallButton($"{Loc.T("add glow")}##addGlow_{fc.PlayerName}@{fc.WorldName}")) {
                             fc.Glow = Vector3.One;
                         }
                     } else {
@@ -221,7 +222,7 @@ public class ChatNameColours : ChatTweaks.SubTweak {
                         }
 
                         ImGui.SameLine();
-                        if (ImGui.SmallButton($"remove glow##removeGlow_{fc.PlayerName}@{fc.WorldName}")) {
+                        if (ImGui.SmallButton($"{Loc.T("remove glow")}##removeGlow_{fc.PlayerName}@{fc.WorldName}")) {
                             fc.Glow = null;
                         }
                     }
@@ -234,7 +235,7 @@ public class ChatNameColours : ChatTweaks.SubTweak {
                 Config.ForcedColours.Remove(del);
             }
 
-            if (Service.ClientState?.LocalPlayer != null) {
+            if (Service.Objects.LocalPlayer != null) {
                 ImGui.TableNextColumn();
                 if (ImGui.Button("+##newPlayerName", buttonSize)) {
                     addError = string.Empty;
@@ -252,7 +253,7 @@ public class ChatNameColours : ChatTweaks.SubTweak {
 
                 ImGui.TableNextColumn();
 
-                var currentWorld = Service.ClientState.LocalPlayer.CurrentWorld.Value.Name.ExtractText();
+                var currentWorld = Service.Objects.LocalPlayer.CurrentWorld.Value.Name.ExtractText();
                 var currentRegion = Regions.Find(r => r.DataCentres.Any(dc => dc.Worlds.Contains(currentWorld)));
 
                 ImGui.SetNextItemWidth(-1);
@@ -307,7 +308,7 @@ public class ChatNameColours : ChatTweaks.SubTweak {
                 if (target is IPlayerCharacter pc && !Config.ForcedColours.Any(f => f.PlayerName == pc.Name.TextValue && f.WorldName == pc.HomeWorld.Value.Name.ExtractText())) {
                     ImGui.TableNextColumn();
                     ImGui.TableNextColumn();
-                    if (ImGui.Button($"Add {pc.Name.TextValue}")) {
+                    if (ImGui.Button(Loc.T("Add {0}", pc.Name.TextValue))) {
                         var colourKey = GetColourKey(pc.Name.TextValue, pc.HomeWorld.Value.Name.ExtractText(), true) ?? 0;
                         Config.ForcedColours.Add(new ForcedColour() {
                             PlayerName = pc.Name.TextValue, WorldName = pc.HomeWorld.Value.Name.ExtractText(), ColourKey = colourKey, Color = Config.LegacyColours || ImGui.GetIO().KeyShift ? LegacyToNew(colourKey) : GetColor(pc.Name.TextValue, pc.HomeWorld.Value.Name.ExtractText(), true) ?? Vector3.One,
@@ -320,7 +321,7 @@ public class ChatNameColours : ChatTweaks.SubTweak {
             ImGui.EndTable();
         }
 
-        if (ImGui.CollapsingHeader("Chat Channel Config")) {
+        if (ImGui.CollapsingHeader(Loc.T("Chat Channel Config"))) {
             if (ImGui.BeginTable("chatChannelConfig", 3)) {
                 ImGui.TableSetupColumn("Channel");
                 ImGui.TableSetupColumn("Colour Sender Name");
@@ -363,7 +364,7 @@ public class ChatNameColours : ChatTweaks.SubTweak {
         ImGui.TableNextRow();
         ImGui.TableNextColumn();
         if (type == None) {
-            ImGui.TextDisabled("All Other Channels");
+            ImGui.TextDisabled(Loc.T("All Other Channels"));
         } else {
             if (ImGuiComponents.IconButton($"##{type}_delete", FontAwesomeIcon.Trash)) {
                 config = null;
@@ -371,7 +372,7 @@ public class ChatNameColours : ChatTweaks.SubTweak {
             }
 
             ImGui.SameLine();
-            ImGui.Text(type.GetDetails().FancyName);
+            ImGui.Text(type.GetDetails()?.FancyName ?? $"{type}");
         }
 
         ImGui.TableNextColumn();

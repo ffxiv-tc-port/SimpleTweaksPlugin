@@ -17,7 +17,7 @@ namespace SimpleTweaksPlugin.Tweaks;
 [TweakAutoConfig]
 public unsafe class EquipJobCommand : CommandTweak {
     protected override string Command => "equipjob";
-    protected override string HelpMessage => "Switches to the highest item-level gearset for a job.";
+    protected override string HelpMessage => Loc.T("Switches to the highest item-level gearset for a job.");
 
     private class Config : TweakConfig {
         public bool AllowPriority;
@@ -31,7 +31,7 @@ public unsafe class EquipJobCommand : CommandTweak {
         }
 
         if (ImGui.IsItemHovered()) {
-            ImGui.SetNextWindowSize(new Vector2(280, -1));
+            ImGui.SetNextWindowSize(new Vector2(UiScale.Px(280), -1));
             ImGui.BeginTooltip();
             ImGui.TextWrapped(LocString("PriorityHelp", "Useful when generalizing between classes / jobs (e.g. /equipjob pld gla)", "Allow Priority Tooltip"));
             ImGui.EndTooltip();

@@ -37,8 +37,8 @@ public class StickyShoutChat : ChatTweaks.SubTweak {
 
     protected override void Disable() {
         Service.Chat.CheckMessageHandled -= ChatOnCheckMessageHandled;
+        // 位址只在第一次啟用時解一次：寫回原值後不能清掉它，否則同一場再開就寫到位址 0。
         if (editAddress == nint.Zero) return;
-        if (SafeMemory.Write(editAddress, (sbyte)5))
-            editAddress = nint.Zero;
+        SafeMemory.Write(editAddress, (sbyte)5);
     }
 }

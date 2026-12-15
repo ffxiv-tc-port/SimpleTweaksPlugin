@@ -94,7 +94,7 @@ public unsafe class FoodStats : TooltipTweaks.SubTweak {
         }
 
         foreach (var p in hpPotionEffectString.Payloads) {
-            SimpleLog.Log($"Payload: {p}");
+            SimpleLog.Verbose($"Payload: {p}");
         }
     }
 
@@ -104,7 +104,7 @@ public unsafe class FoodStats : TooltipTweaks.SubTweak {
     }
 
     public override void OnGenerateItemTooltip(NumberArrayData* numberArrayData, StringArrayData* stringArrayData) {
-        if (Service.ClientState.LocalPlayer == null) return;
+        if (Service.Objects.LocalPlayer == null) return;
         var id = AgentItemDetail.Instance()->ItemId;
         if (id >= 2000000) return;
         var hq = id >= 500000;
@@ -121,7 +121,7 @@ public unsafe class FoodStats : TooltipTweaks.SubTweak {
             var percent = percentNumber / 100f;
 
             var max = hq ? action.DataHQ[1] : action.Data[1];
-            var actual = Math.Floor(Service.ClientState.LocalPlayer.MaxHp * percent);
+            var actual = Math.Floor(Service.Objects.LocalPlayer.MaxHp * percent);
 
             var seStr = hpPotionEffectString;
 
@@ -163,14 +163,14 @@ public unsafe class FoodStats : TooltipTweaks.SubTweak {
                 payloads.Add(new TextPayload($"{value}%"));
                 if (change < max) {
                     if (Config.Highlight) payloads.Add(new UIForegroundPayload(0));
-                    payloads.Add(new TextPayload($" (Current "));
+                    payloads.Add(new TextPayload(Loc.T(" (Current ")));
                     if (Config.Highlight) payloads.Add(new UIForegroundPayload(500));
                     payloads.Add(new TextPayload($"{change}"));
                     if (Config.Highlight) payloads.Add(new UIForegroundPayload(0));
                     payloads.Add(new TextPayload($")"));
                 }
 
-                payloads.Add(new TextPayload(" (Max "));
+                payloads.Add(new TextPayload(Loc.T(" (Max ")));
                 if (Config.Highlight && change == max) payloads.Add(new UIForegroundPayload(500));
                 payloads.Add(new TextPayload($"{max}"));
                 if (Config.Highlight && change == max) payloads.Add(new UIForegroundPayload(0));

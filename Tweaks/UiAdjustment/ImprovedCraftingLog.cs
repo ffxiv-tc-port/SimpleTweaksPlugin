@@ -39,11 +39,12 @@ public unsafe class ImprovedCraftingLog : Tweak {
     private readonly HookWrapper<AtkUnitBase.Delegates.ReceiveEvent> receiveEventHook = null!;
 
     protected override void Enable() {
+        standingUp = false;
         passThroughFunction = (delegate*<RecipeNote*, void*>)Service.SigScanner.ScanText("E8 ?? ?? ?? ?? 48 8D 8F ?? ?? ?? ?? E8 ?? ?? ?? ?? 33 F6 48 89 B7");
 
         Service.Commands.AddHandler("/stopcrafting", new CommandInfo(((_, _) => {
-            if (Service.ClientState.LocalPlayer != null && !standingUp) {
-                var localPlayer = (Character*)Service.ClientState.LocalPlayer.Address;
+            if (Service.Objects.LocalPlayer != null && !standingUp) {
+                var localPlayer = (Character*)Service.Objects.LocalPlayer.Address;
                 var addon = Common.GetUnitBase("RecipeNote");
                 if (addon != null) {
                     GetCraftReadyState(out var selectedRecipeId);
@@ -54,8 +55,8 @@ public unsafe class ImprovedCraftingLog : Tweak {
                 }
             }
 
-            Service.Chat.PrintError("You can't use that command right now.");
-        })) { HelpMessage = "Stops crafting without closing the crafting log.", ShowInHelp = true });
+            Service.Chat.PrintError(Loc.T("You can't use that command right now."));
+        })) { HelpMessage = Loc.T("Stops crafting without closing the crafting log."), ShowInHelp = true });
 
         ForceUpdate();
     }
@@ -111,7 +112,7 @@ public unsafe class ImprovedCraftingLog : Tweak {
 
             switch (readyState) {
                 case CraftReadyState.AlreadyCrafting: {
-                    if (Service.ClientState.LocalPlayer != null && !standingUp) {
+                    if (Service.Objects.LocalPlayer != null && !standingUp) {
                         ReopenCraftingLog();
                     } else {
                         return true;
@@ -128,7 +129,7 @@ public unsafe class ImprovedCraftingLog : Tweak {
                         return true;
                     }
 
-                    Service.Chat.PrintError($"You have no saved gearset for {Service.Data.Excel.GetSheet<ClassJob>().GetRow(requiredClass).Name.ExtractText()}.");
+                    Service.Chat.PrintError(Loc.T("You have no saved gearset for {0}.", Service.Data.Excel.GetSheet<ClassJob>().GetRow(requiredClass).Name.ExtractText()));
                     return true;
                 }
             }
@@ -140,13 +141,17 @@ public unsafe class ImprovedCraftingLog : Tweak {
     }
 
     private void ForceUpdateFramework() {
+        // 逾時退訂時一併復位：否則最後一幀仍在製作狀態時 standingUp 永遠是 true，之後取消製作與製作鈕都被吞掉。
         if (removeFrameworkUpdateEventStopwatch.ElapsedMilliseconds > 5000) {
             Common.FrameworkUpdate -= ForceUpdateFramework;
             removeFrameworkUpdateEventStopwatch.Stop();
+            standingUp = false;
+            ForceUpdate();
+            return;
         }
 
-        if (standingUp == false || Service.ClientState.LocalPlayer == null) return;
-        var localPlayer = (Character*)Service.ClientState.LocalPlayer.Address;
+        if (standingUp == false || Service.Objects.LocalPlayer == null) return;
+        var localPlayer = (Character*)Service.Objects.LocalPlayer.Address;
         if (localPlayer->Mode != CharacterModes.Crafting) {
             standingUp = false;
         }
@@ -168,7 +173,7 @@ public unsafe class ImprovedCraftingLog : Tweak {
 
     private CraftReadyState GetCraftReadyState(ref uint requiredClass, out ushort selectedRecipeId) {
         selectedRecipeId = 0;
-        if (Service.ClientState.LocalPlayer == null) return CraftReadyState.NotReady;
+        if (Service.Objects.LocalPlayer == null) return CraftReadyState.NotReady;
         var uiRecipeNote = RecipeNote.Instance();
         if (uiRecipeNote == null || uiRecipeNote->RecipeList == null) return CraftReadyState.NotReady;
         var selectedRecipe = uiRecipeNote->RecipeList->SelectedRecipe;
@@ -176,8 +181,8 @@ public unsafe class ImprovedCraftingLog : Tweak {
         selectedRecipeId = selectedRecipe->RecipeId;
         if (selectedRecipe->CraftType >= 8) return CraftReadyState.NotReady;
         requiredClass = uiRecipeNote->Jobs[selectedRecipe->CraftType];
-        if (Service.ClientState.LocalPlayer.ClassJob.RowId == requiredClass) return CraftReadyState.Ready;
-        var localPlayer = (Character*)Service.ClientState.LocalPlayer.Address;
+        if (Service.Objects.LocalPlayer.ClassJob.RowId == requiredClass) return CraftReadyState.Ready;
+        var localPlayer = (Character*)Service.Objects.LocalPlayer.Address;
         return localPlayer->Mode == CharacterModes.Crafting ? CraftReadyState.AlreadyCrafting : CraftReadyState.WrongClass;
     }
 
@@ -194,14 +199,14 @@ public unsafe class ImprovedCraftingLog : Tweak {
             _ => null
         };
 
-        if (buttonText != null) {
+        if (buttonText != null && addon->SynthesizeButton != null && addon->SynthesizeButton->ButtonTextNode != null) {
             addon->SynthesizeButton->ButtonTextNode->SetText(buttonText.EncodeWithNullTerminator());
         }
     }
 
     private void ReopenCraftingLog() {
         if (!Common.GetUnitBase("RecipeNote", out var addon)) return;
-        var localPlayer = (Character*)(Service.ClientState.LocalPlayer?.Address ?? nint.Zero);
+        var localPlayer = (Character*)(Service.Objects.LocalPlayer?.Address ?? nint.Zero);
         if (localPlayer == null) return;
 
         GetCraftReadyState(out var selectedRecipeId);
@@ -219,7 +224,8 @@ public unsafe class ImprovedCraftingLog : Tweak {
 
     protected override void Disable() {
         Common.FrameworkUpdate -= ForceUpdateFramework;
-        if (Common.GetUnitBase<AddonRecipeNote>(out var addon)) {
+        standingUp = false;
+        if (Common.GetUnitBase<AddonRecipeNote>(out var addon) && addon->SynthesizeButton != null && addon->SynthesizeButton->ButtonTextNode != null) {
             var text = Service.Data.Excel.GetSheet<Addon>().GetRow(1404).Text.ToDalamudString().EncodeWithNullTerminator();
             SimpleLog.Log($"Resetting Button Test: {(ulong)addon->SynthesizeButton->ButtonTextNode:X}");
             addon->SynthesizeButton->ButtonTextNode->NodeText.SetString(text);
@@ -233,13 +239,13 @@ public unsafe class ImprovedCraftingLog : Tweak {
             case ClientLanguage.Japanese:
                 return "スイッチ・ジョブ";
             case ClientLanguage.English:
-                return "Switch Job";
+                return Loc.T("Switch Job");
             case ClientLanguage.German:
                 return "Job wechseln";
             case ClientLanguage.French:
                 return "Changer de Job";
             default:
-                return "Switch Job";
+                return Loc.T("Switch Job");
         }
     }
 }

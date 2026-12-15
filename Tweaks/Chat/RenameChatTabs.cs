@@ -32,12 +32,12 @@ public unsafe class RenameChatTabs : ChatTweaks.SubTweak {
     protected void DrawConfig(ref bool hasChanged) {
         hasChanged |= ImGui.Checkbox("###enabledRenameTab0", ref TweakConfig.DoRenameTab0);
         ImGui.SameLine();
-        ImGui.SetNextItemWidth(90 * ImGui.GetIO().FontGlobalScale);
+        ImGui.SetNextItemWidth(UiScale.Px(90));
         hasChanged |= ImGui.InputTextWithHint(LocString("TabLabel", "Tab {0}").Format(1) + "###nameTab0", defaultNames[0], ref TweakConfig.ChatTab0Name, 16);
 
         hasChanged |= ImGui.Checkbox("###enabledRenameTab1", ref TweakConfig.DoRenameTab1);
         ImGui.SameLine();
-        ImGui.SetNextItemWidth(90 * ImGui.GetIO().FontGlobalScale);
+        ImGui.SetNextItemWidth(UiScale.Px(90));
         hasChanged |= ImGui.InputTextWithHint(LocString("TabLabel", "Tab {0}").Format(2) + "###nameTab1", defaultNames[1], ref TweakConfig.ChatTab1Name, 16);
 
         if (hasChanged) Update();

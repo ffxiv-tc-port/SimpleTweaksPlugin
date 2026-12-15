@@ -25,11 +25,11 @@ public unsafe class BattleTalkAdjustments : UiAdjustments.SubTweak {
     private readonly Stopwatch timeSincePreview = new();
 
     protected void DrawConfig(ref bool changed) {
-        ImGui.SetNextItemWidth(100 * ImGui.GetIO().FontGlobalScale);
+        ImGui.SetNextItemWidth(UiScale.Px(100));
         changed |= ImGui.DragInt(LocString("X Offset") + "##battletalkadjustments_offsetPosition", ref Config.OffsetX, 1);
-        ImGui.SetNextItemWidth(100 * ImGui.GetIO().FontGlobalScale);
+        ImGui.SetNextItemWidth(UiScale.Px(100));
         changed |= ImGui.DragInt(LocString("Y Offset") + "##battletalkadjustments_offsetPosition", ref Config.OffsetY, 1);
-        ImGui.SetNextItemWidth(200 * ImGui.GetIO().FontGlobalScale);
+        ImGui.SetNextItemWidth(UiScale.Px(200));
         changed |= ImGui.SliderFloat("##battletalkadjustments_Scale", ref Config.Scale, 0.01f, 3f, LocString("Scale") + ": %.2fx");
 
         if (!changed || (timeSincePreview.ElapsedMilliseconds <= 10000 && timeSincePreview.IsRunning)) return;

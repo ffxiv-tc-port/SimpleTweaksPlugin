@@ -3,6 +3,7 @@ using System.IO;
 using Dalamud.Game.ClientState.Keys;
 using Lumina.Excel.Sheets;
 using Newtonsoft.Json;
+using SimpleTweaksPlugin.TweakSystem;
 
 namespace SimpleTweaksPlugin.Tweaks.Tooltips.Hotkeys;
 
@@ -79,20 +80,8 @@ public abstract class ItemHotkey : IDisposable {
     public virtual void Dispose() { }
 
     public void LoadConfig() {
-        try {
-            Config = (ItemHotkeyConfig)Activator.CreateInstance(configType);
-            var configDirectory = Service.PluginInterface.GetPluginConfigDirectory();
-            var configFile = Path.Combine(configDirectory, $"{nameof(TooltipTweaks)}@{nameof(ItemHotkeys)}.{Key}.json");
-            if (File.Exists(configFile)) {
-                var jsonString = File.ReadAllText(configFile);
-                Config = (ItemHotkeyConfig)JsonConvert.DeserializeObject(jsonString, configType);
-            }
-
-            Config ??= (ItemHotkeyConfig)Activator.CreateInstance(configType);
-        } catch (Exception ex) {
-            Config = (ItemHotkeyConfig)Activator.CreateInstance(configType);
-            SimpleLog.Error(ex);
-        }
+        var configFile = Path.Combine(Service.PluginInterface.GetPluginConfigDirectory(), $"{nameof(TooltipTweaks)}@{nameof(ItemHotkeys)}.{Key}.json");
+        Config = (ItemHotkeyConfig)(TweakConfigFile.Load(configFile, configType, $"物品快捷鍵「{Name}」") ?? Activator.CreateInstance(configType));
     }
 
     public void SaveConfig() {
@@ -102,7 +91,7 @@ public abstract class ItemHotkey : IDisposable {
             var configFile = Path.Combine(configDirectory, $"{nameof(TooltipTweaks)}@{nameof(ItemHotkeys)}.{Key}.json");
             var jsonString = JsonConvert.SerializeObject(Config, Formatting.Indented);
 #if !TEST
-            File.WriteAllText(configFile, jsonString);
+            TweakConfigFile.Save(configFile, jsonString, $"{nameof(ItemHotkeys)}.{Key}");
 #endif
             
         } catch (Exception ex) {

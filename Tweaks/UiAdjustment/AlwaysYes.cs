@@ -37,6 +37,7 @@ public unsafe class AlwaysYes : UiAdjustments.SubTweak {
         public bool Lobby = true;
         public bool ItemExchangeConfirmations = true;
         public bool BlundervilleExitDialog = true;
+        public bool ZodiacWeaponEnhancement = false;
         public List<string> ExceptionsYesNo = new();
     }
 
@@ -45,20 +46,20 @@ public unsafe class AlwaysYes : UiAdjustments.SubTweak {
     private string newException = string.Empty;
 
     protected void DrawConfig(ref bool hasChanged) {
-        hasChanged |= ImGui.Checkbox("Default cursor to the checkbox when one exists", ref Config.SelectCheckBox);
+        hasChanged |= ImGui.Checkbox(Loc.T("Default cursor to the checkbox when one exists"), ref Config.SelectCheckBox);
         ImGui.BeginDisabled(!Config.SelectCheckBox);
         ImGui.Indent();
-        hasChanged |= ImGui.Checkbox("Ignore the previous setting if the checkbox is ticked", ref Config.IgnoreTickedCheckBox);
+        hasChanged |= ImGui.Checkbox(Loc.T("Ignore the previous setting if the checkbox is ticked"), ref Config.IgnoreTickedCheckBox);
         ImGui.Unindent();
         ImGui.EndDisabled();
 
-        ImGui.Text("Enable for:");
+        ImGui.Text(Loc.T("Enable for:"));
         ImGui.Indent();
 
-        hasChanged |= ImGui.Checkbox("Most yes/(hold)/no dialogs", ref Config.YesNo);
+        hasChanged |= ImGui.Checkbox(Loc.T("Most yes/(hold)/no dialogs"), ref Config.YesNo);
         ImGui.Indent();
-        if (ImGui.CollapsingHeader("Exceptions##AlwaysYes")) {
-            ImGui.Text("Do not change default if dialog text contains:");
+        if (ImGui.CollapsingHeader(Loc.T("Exceptions") + "##AlwaysYes")) {
+            ImGui.Text(Loc.T("Do not change default if dialog text contains:"));
             for (var i = 0; i < Config.ExceptionsYesNo.Count; i++) {
                 ImGui.PushID($"AlwaysYesBlacklist_{i.ToString()}");
                 var exception = Config.ExceptionsYesNo[i];
@@ -95,20 +96,21 @@ public unsafe class AlwaysYes : UiAdjustments.SubTweak {
 
         ImGui.Unindent();
 
-        hasChanged |= ImGui.Checkbox("Duty confirmations", ref Config.DutyConfirmation);
-        hasChanged |= ImGui.Checkbox("TT cards sales", ref Config.CardsShop);
-        hasChanged |= ImGui.Checkbox("Retainer ventures", ref Config.RetainerVentures);
-        hasChanged |= ImGui.Checkbox("Retainer entrust duplicates", ref Config.RetainerEntrustDuplicates);
-        hasChanged |= ImGui.Checkbox("Materia melds", ref Config.MateriaMelds);
-        hasChanged |= ImGui.Checkbox("Materia extractions", ref Config.MateriaExtractions);
-        hasChanged |= ImGui.Checkbox("Materia retrievals", ref Config.MateriaRetrievals);
-        hasChanged |= ImGui.Checkbox("Glamour dispels", ref Config.GlamourDispels);
-        hasChanged |= ImGui.Checkbox("Dyes", ref Config.Dyes);
-        hasChanged |= ImGui.Checkbox("Desynthesis", ref Config.Desynthesis);
-        hasChanged |= ImGui.Checkbox("Automatic aetherial reduction", ref Config.AutomaticAetherialReduction);
-        hasChanged |= ImGui.Checkbox("Character selection dialogs", ref Config.Lobby);
-        hasChanged |= ImGui.Checkbox("Item exchange confirmations", ref Config.ItemExchangeConfirmations);
-        hasChanged |= ImGui.Checkbox("Blunderville exit dialog", ref Config.BlundervilleExitDialog);
+        hasChanged |= ImGui.Checkbox(Loc.T("Duty confirmations"), ref Config.DutyConfirmation);
+        hasChanged |= ImGui.Checkbox(Loc.T("TT cards sales"), ref Config.CardsShop);
+        hasChanged |= ImGui.Checkbox(Loc.T("Retainer ventures"), ref Config.RetainerVentures);
+        hasChanged |= ImGui.Checkbox(Loc.T("Retainer entrust duplicates"), ref Config.RetainerEntrustDuplicates);
+        hasChanged |= ImGui.Checkbox(Loc.T("Materia melds"), ref Config.MateriaMelds);
+        hasChanged |= ImGui.Checkbox(Loc.T("Materia extractions"), ref Config.MateriaExtractions);
+        hasChanged |= ImGui.Checkbox(Loc.T("Materia retrievals"), ref Config.MateriaRetrievals);
+        hasChanged |= ImGui.Checkbox(Loc.T("Glamour dispels"), ref Config.GlamourDispels);
+        hasChanged |= ImGui.Checkbox(Loc.T("Dyes"), ref Config.Dyes);
+        hasChanged |= ImGui.Checkbox(Loc.T("Desynthesis"), ref Config.Desynthesis);
+        hasChanged |= ImGui.Checkbox(Loc.T("Automatic aetherial reduction"), ref Config.AutomaticAetherialReduction);
+        hasChanged |= ImGui.Checkbox(Loc.T("Character selection dialogs"), ref Config.Lobby);
+        hasChanged |= ImGui.Checkbox(Loc.T("Item exchange confirmations"), ref Config.ItemExchangeConfirmations);
+        hasChanged |= ImGui.Checkbox(Loc.T("Blunderville exit dialog"), ref Config.BlundervilleExitDialog);
+        hasChanged |= ImGui.Checkbox(Loc.T("Zodiac Weapon Enhancement"), ref Config.ZodiacWeaponEnhancement);
 
         ImGui.Unindent();
 
@@ -141,7 +143,7 @@ public unsafe class AlwaysYes : UiAdjustments.SubTweak {
                 if (Config.RetainerVentures) SetFocusYes(args.Addon, 40);
                 return;
             case "RetainerItemTransferList":
-                if (Config.RetainerVentures) SetFocusYes(args.Addon, 7);
+                if (Config.RetainerEntrustDuplicates) SetFocusYes(args.Addon, 7);
                 return;
             case "RetainerTaskResult":
                 if (Config.RetainerVentures) SetFocusYes(args.Addon, 20);
@@ -182,6 +184,9 @@ public unsafe class AlwaysYes : UiAdjustments.SubTweak {
             case "FGSExitDialog":
                 if (Config.BlundervilleExitDialog) SetSpecialFocus(args.Addon, 10, 6);
                 return;
+            case "RelicSphereUpgrade":
+                if (Config.ZodiacWeaponEnhancement) SetFocusYes(args.Addon, 6);
+                return;
         }
     }
 
@@ -201,9 +206,9 @@ public unsafe class AlwaysYes : UiAdjustments.SubTweak {
 
         uint collisionId;
         AtkResNode* targetNode;
-        var checkBox = checkBoxId != null ? (AtkComponentNode*)unitBase->UldManager.SearchNodeById(checkBoxId.Value) : null;
+        var checkBox = checkBoxId != null ? AsComponentNode(unitBase->UldManager.SearchNodeById(checkBoxId.Value)) : null;
         var checkBoxTick = checkBox != null && checkBox->Component != null && checkBox->Component->UldManager.LoadedState == AtkLoadState.Loaded ? (AtkTextNode*)checkBox->Component->UldManager.SearchNodeById(3) : null;
-        var textCheckBox = checkBox != null && checkBox->Component != null && checkBox->Component->UldManager.LoadedState == AtkLoadState.Loaded ? (AtkTextNode*)checkBox->Component->UldManager.SearchNodeById(2) : null;
+        var textCheckBox = checkBox != null && checkBox->Component != null && checkBox->Component->UldManager.LoadedState == AtkLoadState.Loaded ? AsTextNode(checkBox->Component->UldManager.SearchNodeById(2)) : null;
         var isCheckBoxVisible = checkBox != null && checkBox->AtkResNode.IsVisible();
         var isCheckBoxTicked = checkBoxTick != null && checkBoxTick->IsVisible();
         var isCheckBoxTextNotEmpty = textCheckBox != null && !textCheckBox->NodeText.ToString().IsNullOrWhitespace();
@@ -221,7 +226,9 @@ public unsafe class AlwaysYes : UiAdjustments.SubTweak {
             }
         }
 
-        var targetComponent = ((AtkComponentNode*)targetNode)->Component;
+        var targetComponentNode = AsComponentNode(targetNode);
+        if (targetComponentNode == null) return;
+        var targetComponent = targetComponentNode->Component;
         if (targetComponent == null || targetComponent->UldManager.LoadedState != AtkLoadState.Loaded) return;
 
         var yesCollision = targetComponent->UldManager.SearchNodeById(collisionId);
@@ -235,15 +242,20 @@ public unsafe class AlwaysYes : UiAdjustments.SubTweak {
         var unitBase = (AtkUnitBase*)unitBaseAddress;
         if (unitBase == null) return;
 
-        var button = unitBase->UldManager.SearchNodeById(buttonId);
-        if (button == null) return;
+        var button = AsComponentNode(unitBase->UldManager.SearchNodeById(buttonId));
+        if (button == null || button->Component == null) return;
 
-        var collision = ((AtkComponentNode*)button)->Component->UldManager.SearchNodeById(collisionId);
+        var collision = button->Component->UldManager.SearchNodeById(collisionId);
         if (collision == null) return;
 
         unitBase->SetFocusNode(collision);
         unitBase->CursorTarget = collision;
     }
+
+    // 節點編號是寫死的：改版後同編號可能換成別種節點，解參前先確認型別（元件節點的 Type ≥ 1000）。
+    private static AtkComponentNode* AsComponentNode(AtkResNode* node) => node != null && (ushort)node->Type >= 1000 ? (AtkComponentNode*)node : null;
+
+    private static AtkTextNode* AsTextNode(AtkResNode* node) => node != null && node->Type == NodeType.Text ? (AtkTextNode*)node : null;
 
     private bool IsYesnoAnException(nint unitBaseAddress) {
         var unitBase = (AtkUnitBase*)unitBaseAddress;

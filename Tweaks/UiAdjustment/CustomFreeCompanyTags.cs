@@ -60,7 +60,7 @@ public unsafe class CustomFreeCompanyTags : UiAdjustments.SubTweak {
                 if (battleChara->Character.HomeWorld != battleChara->Character.CurrentWorld) {
                     // Wanderer
                     var w = Service.Data.Excel.GetSheet<World>().GetRowOrDefault(battleChara->Character.HomeWorld);
-                    if (w == null || w.Value.RowId == 0 || w.Value.DataCenter.RowId == Service.ClientState.LocalPlayer.CurrentWorld.Value.DataCenter.RowId) {
+                    if (w == null || w.Value.RowId == 0 || w.Value.DataCenter.RowId == Service.Objects.LocalPlayer.CurrentWorld.Value.DataCenter.RowId) {
                         customization = Config.WandererCustomization;
                     } else {
                         customization = Config.TravellerCustomization;
@@ -324,9 +324,9 @@ public unsafe class CustomFreeCompanyTags : UiAdjustments.SubTweak {
 
     protected void DrawConfig() {
         if (ImGui.BeginTable("fcList#noFreeCompanyOnNamePlate", 4)) {
-            ImGui.TableSetupColumn("", ImGuiTableColumnFlags.WidthFixed, 28 * ImGui.GetIO().FontGlobalScale);
-            ImGui.TableSetupColumn(LocString("Replace"), ImGuiTableColumnFlags.WidthFixed | ImGuiTableColumnFlags.NoClip, 50 * ImGui.GetIO().FontGlobalScale);
-            ImGui.TableSetupColumn(LocString("FC Tag"), ImGuiTableColumnFlags.WidthFixed | ImGuiTableColumnFlags.NoClip, 75 * ImGui.GetIO().FontGlobalScale);
+            ImGui.TableSetupColumn("", ImGuiTableColumnFlags.WidthFixed, UiScale.Px(28));
+            ImGui.TableSetupColumn(LocString("Replace"), ImGuiTableColumnFlags.WidthFixed | ImGuiTableColumnFlags.NoClip, UiScale.Px(50));
+            ImGui.TableSetupColumn(LocString("FC Tag"), ImGuiTableColumnFlags.WidthFixed | ImGuiTableColumnFlags.NoClip, UiScale.Px(75));
             ImGui.TableSetupColumn(LocString("Replacement"), ImGuiTableColumnFlags.NoClip);
             ImGui.TableHeadersRow();
 
@@ -361,7 +361,7 @@ public unsafe class CustomFreeCompanyTags : UiAdjustments.SubTweak {
 
             ImGui.TableNextColumn();
             ImGui.TableNextColumn();
-            ImGui.Text("Add FC:");
+            ImGui.Text(Loc.T("Add FC:"));
 
             ImGui.TableNextColumn();
             ImGui.SetNextItemWidth(-1);
@@ -384,7 +384,7 @@ public unsafe class CustomFreeCompanyTags : UiAdjustments.SubTweak {
 
             ImGui.EndTable();
 
-            if (ImGui.CollapsingHeader("Supported Icons")) {
+            if (ImGui.CollapsingHeader(Loc.T("Supported Icons"))) {
                 if (ImGui.BeginTable("iconViewer", 1 + (int)(ImGui.GetContentRegionAvail().X / 100))) {
                     foreach (var i in GraphicFont.FontIcons.Icons) {
                         if (i.IsValid()) {
@@ -422,11 +422,11 @@ public unsafe class CustomFreeCompanyTags : UiAdjustments.SubTweak {
         var changeType = ChangeType.None;
 
         if (canChange) {
-            if (ImGui.Button($"X##fcList#{GetType().Name}_delete_{name}", new Vector2(-1, 24 * ImGui.GetIO().FontGlobalScale))) {
+            if (ImGui.Button($"X##fcList#{GetType().Name}_delete_{name}", new Vector2(-1, UiScale.Px(24)))) {
                 changeType = ChangeType.Delete;
             }
 
-            if (ImGui.IsItemHovered()) ImGui.SetTooltip($"Remove {name}");
+            if (ImGui.IsItemHovered()) ImGui.SetTooltip(Loc.T("Remove {0}", name));
         }
 
         ImGui.TableNextColumn();
@@ -457,7 +457,7 @@ public unsafe class CustomFreeCompanyTags : UiAdjustments.SubTweak {
                 ImGui.TextDisabled(LocString("SaveMessage", "Press ENTER to save FC Tag."));
             }
         } else {
-            ImGui.SetNextItemWidth(-180 * ImGui.GetIO().FontGlobalScale);
+            ImGui.SetNextItemWidth(-UiScale.Px(180));
 
             if (tc.Enabled) {
                 ImGui.InputTextWithHint($"##fcList#{GetType().Name}_replacement_{name}", "Hidden", ref tc.Replacement, 200);
@@ -465,7 +465,7 @@ public unsafe class CustomFreeCompanyTags : UiAdjustments.SubTweak {
                     ImGui.SetNextWindowPos(new Vector2(ImGui.GetCursorScreenPos().X + ImGui.GetItemRectSize().X - placeholderTooltipSize.X, ImGui.GetCursorScreenPos().Y));
                     ImGui.BeginTooltip();
                     if (ImGui.BeginTable("placeholdersTable", 2, ImGuiTableFlags.Borders)) {
-                        ImGui.TableSetupColumn("Placeholders", ImGuiTableColumnFlags.WidthFixed, 190 * ImGui.GetIO().FontGlobalScale);
+                        ImGui.TableSetupColumn("Placeholders", ImGuiTableColumnFlags.WidthFixed, UiScale.Px(190));
                         ImGui.TableSetupColumn("Description");
 
                         ImGui.TableHeadersRow();
@@ -473,34 +473,34 @@ public unsafe class CustomFreeCompanyTags : UiAdjustments.SubTweak {
                         ImGui.TableNextColumn();
                         ImGui.Text("<i> & </i>");
                         ImGui.TableNextColumn();
-                        ImGui.Text("Begin and end Italics.");
+                        ImGui.Text(Loc.T("Begin and end Italics."));
                         ImGui.TableNextColumn();
                         ImGui.Text("<fctag>");
                         ImGui.TableNextColumn();
-                        ImGui.Text("The character's existing FC tag.");
+                        ImGui.Text(Loc.T("The character's existing FC tag."));
 
                         ImGui.TableNextColumn();
                         ImGui.Text("<level>");
                         ImGui.TableNextColumn();
-                        ImGui.Text("The character's current job level.");
+                        ImGui.Text(Loc.T("The character's current job level."));
 
                         ImGui.TableNextColumn();
                         ImGui.Text("<homeworld>");
                         ImGui.TableNextColumn();
-                        ImGui.Text("The name of the character's homeworld.");
+                        ImGui.Text(Loc.T("The name of the character's homeworld."));
 
                         ImGui.TableNextColumn();
                         ImGui.Text("<crossworldicon>");
                         ImGui.TableNextColumn();
-                        ImGui.Text($"The {(char)SeIconChar.CrossWorld} icon.");
+                        ImGui.Text(Loc.T("The {0} icon.", (char)SeIconChar.CrossWorld));
                         ImGui.TableNextColumn();
                         ImGui.Text("<colour:#abc123> & </colour>\n<glow:#abc123> & </glow>");
                         ImGui.TableNextColumn();
-                        ImGui.Text($"Change the colour of the tag with full RGB support.\nReplace 'abc123' with any hex colour code.");
+                        ImGui.Text(Loc.T("Change the colour of the tag with full RGB support.\nReplace 'abc123' with any hex colour code."));
                         ImGui.TableNextColumn();
                         ImGui.Text("<icon:#>");
                         ImGui.TableNextColumn();
-                        ImGui.Text($"A supported icon.\nReplace # with the icon number.");
+                        ImGui.Text(Loc.T("A supported icon.\nReplace # with the icon number."));
                         ImGui.EndTable();
                     }
 
@@ -513,11 +513,11 @@ public unsafe class CustomFreeCompanyTags : UiAdjustments.SubTweak {
             }
 
             ImGui.SameLine();
-            ImGui.SetCursorPosX((ImGui.GetWindowContentRegionMax().X - 180 * ImGui.GetIO().FontGlobalScale) + ImGui.GetStyle().ItemSpacing.X);
-            ImGui.Checkbox($"Own Line##{GetType().Name}_ownLine_{name}", ref tc.OwnLine);
+            ImGui.SetCursorPosX((ImGui.GetWindowContentRegionMax().X - UiScale.Px(180)) + ImGui.GetStyle().ItemSpacing.X);
+            ImGui.Checkbox($"{Loc.T("Own Line")}##{GetType().Name}_ownLine_{name}", ref tc.OwnLine);
             ImGui.SameLine();
-            ImGui.SetCursorPosX((ImGui.GetWindowContentRegionMax().X - 80 * ImGui.GetIO().FontGlobalScale) + ImGui.GetStyle().ItemSpacing.X);
-            ImGui.Checkbox($"Hide «»##{GetType().Name}_hideQuotes_{name}", ref tc.HideQuoteMarks);
+            ImGui.SetCursorPosX((ImGui.GetWindowContentRegionMax().X - UiScale.Px(80)) + ImGui.GetStyle().ItemSpacing.X);
+            ImGui.Checkbox($"{Loc.T("Hide «»")}##{GetType().Name}_hideQuotes_{name}", ref tc.HideQuoteMarks);
         }
 
         return changeType;

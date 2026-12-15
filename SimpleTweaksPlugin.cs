@@ -62,7 +62,10 @@ namespace SimpleTweaksPlugin {
             set => setCulture = value;
         }
 
+        private volatile bool disposed;
+
         public void Dispose() {
+            disposed = true;
             SimpleLog.Debug("Dispose");
             SaveAllConfig();
             Service.Framework.Update -= FrameworkOnUpdate;
@@ -73,6 +76,7 @@ namespace SimpleTweaksPlugin {
                 t.Dispose();
             }
             TweakProviders.Clear();
+            TweakConfigFile.Shutdown();
             DebugManager.Dispose();
             foreach (var hook in Common.HookList.Where(hook => !hook.IsDisposed)) {
                 if (hook.IsEnabled) hook.Disable();
@@ -125,16 +129,13 @@ namespace SimpleTweaksPlugin {
 #endif
 
 
+        // 黑名單改讀隨插件出貨的 tweakBlacklist.txt（內嵌資源），不再每次載入向原作者 repo 下載：
+        // 停用清單只隨我們發的版本改變；讀不到時保留設定檔裡現有的清單（與原本下載失敗時相同）。
         private void UpdateBlacklist() {
             try {
-                // Update Tweak Blacklist
-                var httpClient = Common.HttpClient;
-                var response = httpClient.Send(new HttpRequestMessage(HttpMethod.Get, "https://raw.githubusercontent.com/Caraxi/SimpleTweaksPlugin/main/tweakBlacklist.txt"));
-                if (response.StatusCode != HttpStatusCode.OK) return;
-                var asStringTask = response.Content.ReadAsStringAsync();
-                asStringTask.Wait();
-                if (!asStringTask.IsCompletedSuccessfully) return;
-                var blacklistedTweaksString = asStringTask.Result;
+                using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("SimpleTweaksPlugin.tweakBlacklist.txt");
+                using var reader = new StreamReader(stream);
+                var blacklistedTweaksString = reader.ReadToEnd();
                 SimpleLog.Log("Tweak Blacklist:\n" + blacklistedTweaksString);
                 var blacklistedTweaks = new List<string>();
                 foreach (var l in blacklistedTweaksString.Split("\n")) {
@@ -147,7 +148,18 @@ namespace SimpleTweaksPlugin {
             }
         }
         
+        // 回傳的 Task 沒人觀察：例外要在這裡記，否則只會在 GC 後變成一行 Unobserved。
+        // 載入後馬上被卸載時這裡可能排在 Dispose 之後；卸載期 RunOnFrameworkThread 會在執行緒池就地執行，一併跳過。
         private void Initialize() {
+            if (disposed || Service.Framework.IsFrameworkUnloading) return;
+            try {
+                InitializeCore();
+            } catch (Exception ex) {
+                SimpleLog.Error(ex, "SimpleTweaksPlugin: Initialize failed");
+            }
+        }
+
+        private void InitializeCore() {
             SetupLocalization();
 
             UiHelper.Setup(Service.SigScanner);
@@ -185,8 +197,6 @@ namespace SimpleTweaksPlugin {
 
 
             Service.Framework.Update += FrameworkOnUpdate;
-            
-            MetricsService.ReportMetrics();
 
             TestUtil.Ready();
         }
@@ -200,16 +210,20 @@ namespace SimpleTweaksPlugin {
                 ClientLanguage.French => "fr",
                 ClientLanguage.German => "de",
                 ClientLanguage.Japanese => "ja",
+                ClientLanguage.TraditionalChinese => Loc.BuiltInLanguage,
                 _ => "en"
             };
 
             Loc.LoadLanguage(PluginConfig.Language);
+            var configTitle = Loc.T("Simple Tweaks Config");
+            ConfigWindow.WindowName = configTitle == "Simple Tweaks Config" ? configTitle : $"{configTitle}###SimpleTweaksConfigWindow";
+            ChangelogWindow.UpdateWindowName();
             foreach (var t in Tweaks) t.LanguageChanged();
         }
 
         public void SetupCommands() {
             Service.Commands.AddHandler("/tweaks", new Dalamud.Game.Command.CommandInfo(OnConfigCommandHandler) {
-                HelpMessage = $"Open config window for {this.Name}",
+                HelpMessage = Loc.T("Open config window for {0}", this.Name),
                 ShowInHelp = true
             });
         }
@@ -252,18 +266,18 @@ namespace SimpleTweaksPlugin {
                                         PluginConfig.EnabledTweaks.Remove(tweak.Key);
                                     }
 
-                                    Service.NotificationManager.AddNotification(new Notification { Content = $"Disabled {tweak.Name}", Title = "Simple Tweaks", Type = NotificationType.Info });
+                                    Service.NotificationManager.AddNotification(new Notification { Content = Loc.T("Disabled {0}", tweak.Name), Title = "Simple Tweaks", Type = NotificationType.Info });
                                 } else {
                                     tweak.InternalEnable();
                                     if (!PluginConfig.EnabledTweaks.Contains(tweak.Key)) {
                                         PluginConfig.EnabledTweaks.Add(tweak.Key);
                                     }
-                                    Service.NotificationManager.AddNotification(new Notification { Content = $"Enabled {tweak.Name}", Title = "Simple Tweaks", Type = NotificationType.Info });}
+                                    Service.NotificationManager.AddNotification(new Notification { Content = Loc.T("Enabled {0}", tweak.Name), Title = "Simple Tweaks", Type = NotificationType.Info });}
                                 PluginConfig.Save();
                                 return;
                             }
 
-                            Service.Chat.PrintError($"\"{splitArgString[1]}\" is not a valid tweak id.");
+                            Service.Chat.PrintError(Loc.T("\"{0}\" is not a valid tweak id.", splitArgString[1]));
                             return;
                         }
                         case "e":
@@ -279,13 +293,13 @@ namespace SimpleTweaksPlugin {
                                     if (!PluginConfig.EnabledTweaks.Contains(tweak.Key)) {
                                         PluginConfig.EnabledTweaks.Add(tweak.Key);
                                     }
-                                    Service.NotificationManager.AddNotification(new Notification { Content = $"Enabled {tweak.Name}", Title = "Simple Tweaks", Type = NotificationType.Info });
+                                    Service.NotificationManager.AddNotification(new Notification { Content = Loc.T("Enabled {0}", tweak.Name), Title = "Simple Tweaks", Type = NotificationType.Info });
                                     PluginConfig.Save();
                                 }
                                 return;
                             }
 
-                            Service.Chat.PrintError($"\"{splitArgString[1]}\" is not a valid tweak id.");
+                            Service.Chat.PrintError(Loc.T("\"{0}\" is not a valid tweak id.", splitArgString[1]));
                             return;
                         }
                         case "d":
@@ -301,13 +315,13 @@ namespace SimpleTweaksPlugin {
                                     if (PluginConfig.EnabledTweaks.Contains(tweak.Key)) {
                                         PluginConfig.EnabledTweaks.Remove(tweak.Key);
                                     }
-                                    Service.NotificationManager.AddNotification(new Notification { Content = $"Disabled {tweak.Name}", Title = "Simple Tweaks", Type = NotificationType.Info });
+                                    Service.NotificationManager.AddNotification(new Notification { Content = Loc.T("Disabled {0}", tweak.Name), Title = "Simple Tweaks", Type = NotificationType.Info });
                                     PluginConfig.Save();
                                 }
                                 return;
                             }
 
-                            Service.Chat.PrintError($"\"{splitArgString[1]}\" is not a valid tweak id.");
+                            Service.Chat.PrintError(Loc.T("\"{0}\" is not a valid tweak id.", splitArgString[1]));
                             return;
                         }
                         case "f":
@@ -322,7 +336,7 @@ namespace SimpleTweaksPlugin {
                                 return;
                                 
                             }
-                            Service.Chat.PrintError($"\"{splitArgString[1]}\" is not a valid tweak id.");
+                            Service.Chat.PrintError(Loc.T("\"{0}\" is not a valid tweak id.", splitArgString[1]));
 
                             return;
                         }
@@ -333,7 +347,7 @@ namespace SimpleTweaksPlugin {
                                 return;
                             }
                             
-                            Service.Chat.PrintError($"\"{splitArgString[1]}\" is not a valid tweak id.");
+                            Service.Chat.PrintError(Loc.T("\"{0}\" is not a valid tweak id.", splitArgString[0]));
                             return;
                         }
 
@@ -380,6 +394,24 @@ namespace SimpleTweaksPlugin {
             }
         }
 
+        private readonly List<BaseTweak> pendingErrorDisable = new();
+
+        private void DisableErroredTweaks() {
+            try {
+                foreach (var tweak in pendingErrorDisable) {
+                    try {
+                        tweak.InternalDisable();
+                    } catch (Exception ex) {
+                        SimpleLog.Error(ex, $"Failed to disable '{tweak.Name}' after an error");
+                    }
+
+                    Service.NotificationManager.AddNotification(new Notification { Content = Loc.T("{0} has been disabled due to an error.", tweak.Name), Title = "Simple Tweaks", Type = NotificationType.Error });
+                }
+            } finally {
+                pendingErrorDisable.Clear();
+            }
+        }
+
         public void RemoveCommands() {
             Service.Commands.RemoveHandler("/tweaks");
         }
@@ -388,34 +420,38 @@ namespace SimpleTweaksPlugin {
             
             
             
-            foreach (var e in ErrorList.Where(e => e.IsNew && e.Tweak != null)) {
+            // 每幀都跑：用 List 的結構列舉子，不經 LINQ 迭代器，穩態零配置。
+            // 停用要等列舉結束才做：停用途中出錯會經 Plugin.Error 插入 ErrorList，列舉中改清單會擲例外。
+            foreach (var e in ErrorList) {
+                if (!e.IsNew || e.Tweak == null) continue;
                 e.IsNew = false;
-                e.Tweak.InternalDisable();
-                Service.NotificationManager.AddNotification(new Notification { Content = $"{e.Tweak.Name} has been disabled due to an error.", Title = "Simple Tweaks", Type = NotificationType.Error }); 
+                pendingErrorDisable.Add(e.Tweak);
             }
+
+            if (pendingErrorDisable.Count > 0) DisableErroredTweaks();
 
             WindowSystem.Draw();
 
             if (ShowErrorWindow) {
                 if (ErrorList.Count > 0) {
                     var errorsStillOpen = true;
-                    ImGui.Begin($"{Name}: Error!", ref errorsStillOpen, ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.AlwaysAutoResize);
+                    ImGui.Begin($"{Loc.T("{0}: Error!", Name)}###simpleTweaksErrorWindow", ref errorsStillOpen, ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.AlwaysAutoResize);
 
                     for (var i = 0; i < ErrorList.Count && i < 5; i++) {
                         var e = ErrorList[i];
-                        ImGui.Text($"Error caught in {(e.Manager != null ? $"{e.Manager.Name}@" : "")}{(e.Tweak != null ? e.Tweak.Name : "Tweak Loader")}:");
+                        ImGui.Text(Loc.T("Error caught in {0}:", $"{(e.Manager != null ? $"{e.Manager.Name}@" : "")}{(e.Tweak != null ? e.Tweak.Name : Loc.T("Tweak Loader"))}"));
                         if (!string.IsNullOrEmpty(e.Message)) {
                             ImGui.Text(e.Message);
                         }
                         ImGui.Text($"{e.Exception}");
 
-                        if (ImGui.Button($"Clear this Error###clearErrorButton{i}")) {
+                        if (ImGui.Button($"{Loc.T("Clear this Error")}###clearErrorButton{i}")) {
                             e.Closed = true;
                         }
 
                         if (e.Count > 1) {
                             ImGui.SameLine();
-                            ImGui.Text($"This error has occured {e.Count} times.");
+                            ImGui.Text(Loc.T("This error has occured {0} times.", e.Count));
                         }
 
 

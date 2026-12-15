@@ -19,6 +19,7 @@ using Newtonsoft.Json;
 using SimpleTweaksPlugin.Events;
 using SimpleTweaksPlugin.Tweaks.AbstractTweaks;
 using SimpleTweaksPlugin.Utility;
+using TcUiKit;
 
 namespace SimpleTweaksPlugin.TweakSystem;
 
@@ -109,7 +110,14 @@ public abstract class BaseTweak {
         return LocString(keyAndFallback, keyAndFallback);
     }
 
+    // 「顯示功能說明」開著時由設定頁在名稱下方攤開；關著時收進名稱旁的說明圖示，譯文只在滑鼠指著時才取。
+    private void DrawDescriptionMarker() {
+        if (PluginConfig.ShowTweakDescriptions || this is IDisabledTweak || string.IsNullOrEmpty(Description)) return;
+        if (TcUi.InfoMarker()) TcUi.Tooltip(LocString("Description", Description, "Tweak Description"));
+    }
+
     private void DrawCommon() {
+        DrawDescriptionMarker();
         if (hasPreviewImage) {
             ImGui.SameLine();
             ImGuiExt.IconButton($"##previewButton", FontAwesomeIcon.Image);
@@ -121,7 +129,7 @@ public abstract class BaseTweak {
                     if (previewImage != null) {
                         ImGui.Image(previewImage.Handle, new Vector2(previewImage.Width, previewImage.Height));
                     } else {
-                        ImGui.Text("Image Loading...");
+                        ImGui.Text(Loc.T("Image Loading..."));
                     }
                 } catch {
                     hasPreviewImage = false;
@@ -138,7 +146,7 @@ public abstract class BaseTweak {
 
         if (!string.IsNullOrEmpty(Author)) {
             ImGui.SameLine();
-            ImGui.TextDisabled($"  by {Author}");
+            ImGui.TextDisabled($"  {Loc.T("by {0}", Author)}");
         }
 
         if (PluginConfig.ShowTweakIDs) {
@@ -164,36 +172,21 @@ public abstract class BaseTweak {
 
     protected T LoadConfig<T>() where T : TweakConfig => LoadConfig<T>(this.Key);
 
+    // 本次載入讀過（或決定用預設值）設定才為真；RequestSaveConfig 只存這種，沒讀過的 tweak 卸載時不會拿初始式的值蓋掉設定檔。
+    private bool configLoaded;
+
     protected T LoadConfig<T>(string key) where T : TweakConfig {
-        try {
-            var configDirectory = PluginInterface.GetPluginConfigDirectory();
-            var configFile = Path.Combine(configDirectory, key + ".json");
-            if (!File.Exists(configFile)) return default;
-            var jsonString = File.ReadAllText(configFile);
-            return JsonConvert.DeserializeObject<T>(jsonString);
-        } catch (Exception ex) {
-            SimpleLog.Error($"Failed to load config for tweak: {Name}");
-            SimpleLog.Error(ex);
-            return default;
-        }
+        configLoaded = true;
+        return (T)TweakConfigFile.Load(Path.Combine(PluginInterface.GetPluginConfigDirectory(), key + ".json"), typeof(T), $"tweak「{Name}」");
     }
 
     private object LoadConfig(Type T, string key) {
         if (!T.IsSubclassOf(typeof(TweakConfig))) throw new Exception($"{T} is not a TweakConfig class.");
+        configLoaded = true;
 #if TEST
         return null;
 #else
-        try {
-            var configDirectory = PluginInterface.GetPluginConfigDirectory();
-            var configFile = Path.Combine(configDirectory, key + ".json");
-            if (!File.Exists(configFile)) return default;
-            var jsonString = File.ReadAllText(configFile);
-            return JsonConvert.DeserializeObject(jsonString, T);
-        } catch (Exception ex) {
-            SimpleLog.Error($"Failed to load config for tweak: {Name}");
-            SimpleLog.Error(ex);
-            return null;
-        }
+        return TweakConfigFile.Load(Path.Combine(PluginInterface.GetPluginConfigDirectory(), key + ".json"), T, $"tweak「{Name}」");
 #endif
         
         
@@ -214,7 +207,7 @@ public abstract class BaseTweak {
 #endif
             
             #if !TEST
-            File.WriteAllText(configFile, jsonString);
+            TweakConfigFile.Save(configFile, jsonString, this.Name);
             #endif  
         } catch (Exception ex) {
             SimpleLog.Error($"Failed to write config for tweak: {this.Name}");
@@ -240,7 +233,7 @@ public abstract class BaseTweak {
             }
 #endif
 #if !TEST
-            File.WriteAllText(configFile, jsonString);
+            TweakConfigFile.Save(configFile, jsonString, this.Name);
 #endif
         } catch (Exception ex) {
             SimpleLog.Error($"Failed to write config for tweak: {this.Name}");
@@ -253,6 +246,7 @@ public abstract class BaseTweak {
 #if DEBUG
             SimpleLog.Log($"Request Save Config: {Name}");
 #endif
+            if (!configLoaded) return;
             var configObj = this.GetType().GetProperties().FirstOrDefault(p => p.PropertyType.IsSubclassOf(typeof(TweakConfig)))?.GetValue(this);
             if (configObj == null) return;
             SaveConfig((TweakConfig)configObj);
@@ -282,7 +276,7 @@ public abstract class BaseTweak {
                 if (Enabled && UseAutoConfig) DrawAutoConfig(ref hasChanged);
                 if (Enabled) DrawConfigTree?.Invoke(ref hasChanged);
                 if (this is CommandTweak ct) {
-                    if (Enabled && (UseAutoConfig || DrawConfigTree != null)) ImGui.Text("Customize Commands:");
+                    if (Enabled && (UseAutoConfig || DrawConfigTree != null)) ImGui.Text(Loc.T("Customize Commands:"));
                     using var _ = ImRaii.PushIndent(condition: Enabled && (UseAutoConfig || DrawConfigTree != null));
                     ct.DrawCommandEditor(false);
                 }
@@ -314,11 +308,23 @@ public abstract class BaseTweak {
 
     public virtual void LanguageChanged() { }
 
+    // 自動設定的反射結果每個執行個體只建一次；只在繪圖執行緒用、不加鎖。
+    // 刻意不放靜態以 Type 為鍵：自訂 tweak 載在可卸載的 TweakLoadContext，靜態快取會留住它。
+    private bool autoConfigPropertyResolved;
+    private PropertyInfo autoConfigProperty;
+    private Type autoConfigFieldsType;
+    private (FieldInfo Field, TweakConfigOptionAttribute Attr, MethodInfo ShouldShow)[] autoConfigFields;
+
     private void DrawAutoConfig(ref bool hasChanged) {
         try {
-            var configProperty = this.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic).FirstOrDefault(p => p.PropertyType.IsSubclassOf(typeof(TweakConfig)));
+            if (!autoConfigPropertyResolved) {
+                autoConfigProperty = this.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic).FirstOrDefault(p => p.PropertyType.IsSubclassOf(typeof(TweakConfig)));
+                autoConfigPropertyResolved = true;
+            }
+
+            var configProperty = autoConfigProperty;
             if (configProperty == null) {
-                ImGui.Text("No Config Property Found");
+                ImGui.Text(Loc.T("No Config Property Found"));
                 return;
             }
 
@@ -329,12 +335,21 @@ public abstract class BaseTweak {
                 configProperty.SetValue(this, configObj);
             }
 
-            var fields = configObj.GetType().GetFields().Where(f => f.GetCustomAttribute(typeof(TweakConfigOptionAttribute)) != null).Select(f => (f, (TweakConfigOptionAttribute)f.GetCustomAttribute(typeof(TweakConfigOptionAttribute)))).OrderBy(a => a.Item2.Priority).ThenBy(a => a.Item2.Name);
+            // 屬性實例跨幀共用：全 repo 沒有地方改 TweakConfigOptionAttribute 的 setter。
+            var configType = configObj.GetType();
+            if (autoConfigFieldsType != configType) {
+                autoConfigFields = configType.GetFields()
+                    .Select(f => (f, attr: (TweakConfigOptionAttribute)f.GetCustomAttribute(typeof(TweakConfigOptionAttribute))))
+                    .Where(a => a.attr != null)
+                    .OrderBy(a => a.attr.Priority).ThenBy(a => a.attr.Name)
+                    .Select(a => (a.f, a.attr, a.attr.ConditionalDisplay ? configType.GetMethod($"ShouldShow{a.f.Name}", BindingFlags.Public | BindingFlags.Instance) : null))
+                    .ToArray();
+                autoConfigFieldsType = configType;
+            }
 
             var configOptionIndex = 0;
-            foreach (var (f, attr) in fields) {
+            foreach (var (f, attr, conditionalMethod) in autoConfigFields) {
                 if (attr.ConditionalDisplay) {
-                    var conditionalMethod = configObj.GetType().GetMethod($"ShouldShow{f.Name}", BindingFlags.Public | BindingFlags.Instance);
                     if (conditionalMethod != null) {
                         var shouldShow = (bool)(conditionalMethod.Invoke(configObj, Array.Empty<object?>()) ?? true);
                         if (!shouldShow) continue;
@@ -360,7 +375,7 @@ public abstract class BaseTweak {
                     }
                 } else if (f.FieldType == typeof(int)) {
                     var v = (int)f.GetValue(configObj);
-                    ImGui.SetNextItemWidth(attr.EditorSize == -1 ? -1 : attr.EditorSize * ImGui.GetIO().FontGlobalScale);
+                    ImGui.SetNextItemWidth(attr.EditorSize == -1 ? -1 : UiScale.Px(attr.EditorSize));
                     var e = attr.IntType switch {
                         TweakConfigOptionAttribute.IntEditType.Slider => ImGui.SliderInt($"{localizedName}##{f.Name}_{this.GetType().Name}_{configOptionIndex++}", ref v, attr.IntMin, attr.IntMax),
                         TweakConfigOptionAttribute.IntEditType.Drag => ImGui.DragInt($"{localizedName}##{f.Name}_{this.GetType().Name}_{configOptionIndex++}", ref v, 1f, attr.IntMin, attr.IntMax),
@@ -384,16 +399,16 @@ public abstract class BaseTweak {
                 } else if (f.FieldType.IsEnum) {
                     var v = (Enum)f.GetValue(configObj);
 
-                    if (attr.EditorSize != int.MinValue) ImGui.SetNextItemWidth(attr.EditorSize == -1 ? -1 : attr.EditorSize * ImGui.GetIO().FontGlobalScale);
+                    if (attr.EditorSize != int.MinValue) ImGui.SetNextItemWidth(attr.EditorSize == -1 ? -1 : UiScale.Px(attr.EditorSize));
 
-                    if (ImGui.BeginCombo($"{localizedName}##{f.Name}_{this.GetType().Namespace}_{configOptionIndex++}", $"{v.GetDescription()}")) {
+                    if (ImGui.BeginCombo($"{localizedName}##{f.Name}_{this.GetType().Namespace}_{configOptionIndex++}", $"{v.GetLocalizedDescription()}")) {
                         foreach (var eV in f.FieldType.GetEnumValues()) {
                             if (eV is not Enum enumValue) {
                                 ImGui.Selectable($"???{eV}");
                                 continue;
                             }
 
-                            if (ImGui.Selectable($"{enumValue.GetDescription()}", v.Equals(enumValue))) {
+                            if (ImGui.Selectable($"{enumValue.GetLocalizedDescription()}", v.Equals(enumValue))) {
                                 f.SetValue(configObj, enumValue);
                             }
 
@@ -411,7 +426,7 @@ public abstract class BaseTweak {
 
                 if (!string.IsNullOrWhiteSpace(attr.HelpText)) {
                     ImGui.SameLine();
-                    ImGuiComponents.HelpMarker(attr.HelpText);
+                    ImGuiComponents.HelpMarker(Loc.T(attr.HelpText));
                 }
             }
         } catch (Exception ex) {
@@ -424,7 +439,7 @@ public abstract class BaseTweak {
         SimpleLog.Debug($"[{Key}] Command Handler: {string.Join(" , ", args)}");
         if (UseAutoConfig) {
             if (!Enabled) {
-                Service.Chat.PrintError($"'{Name}' is not enabled.");
+                Service.Chat.PrintError(Loc.T("'{0}' is not enabled.", Name));
                 return;
             }
 
@@ -460,7 +475,7 @@ public abstract class BaseTweak {
                                     break;
                                 }
                                 default: {
-                                    Service.Chat.PrintError($"'{args[1]}' is not a valid value for a boolean.");
+                                    Service.Chat.PrintError(Loc.T("'{0}' is not a valid value for a boolean.", args[1]));
                                     return;
                                 }
                             }
@@ -472,7 +487,7 @@ public abstract class BaseTweak {
                                 field.f.SetValue(configObj, val);
                                 RequestSaveConfig();
                             } else {
-                                Service.Chat.PrintError($"'{args[1]}' is not a valid integer between {field.Item2.IntMin} and {field.Item2.IntMax}.");
+                                Service.Chat.PrintError(Loc.T("'{0}' is not a valid integer between {1} and {2}.", args[1], field.Item2.IntMin, field.Item2.IntMax));
                             }
                         }
 
@@ -481,7 +496,7 @@ public abstract class BaseTweak {
                 }
 
                 // Print all options
-                if (args.Length == 0) Service.Chat.PrintError($"'{Name}' Command Config:");
+                if (args.Length == 0) Service.Chat.PrintError(Loc.T("'{0}' Command Config:", Name));
                 foreach (var aField in fields) {
                     if (args.Length > 0) {
                         if (args[0] != aField.f.Name) continue;
@@ -506,7 +521,7 @@ public abstract class BaseTweak {
             }
         }
 
-        Service.Chat.PrintError($"'{Name}' does not support command usage.");
+        Service.Chat.PrintError(Loc.T("'{0}' does not support command usage.", Name));
     }
 
     protected delegate void DrawConfigDelegate(ref bool hasChanged);
@@ -889,7 +904,7 @@ public abstract class BaseTweak {
 
     protected TweakTagsAttribute TweakTagsAttribute {
         get {
-            if (tweakDescriptionAttribute != null) return tweakTagsAttribute;
+            if (tweakTagsAttribute != null) return tweakTagsAttribute;
             tweakTagsAttribute = GetType().GetCustomAttribute<TweakTagsAttribute>() ?? new TweakTagsAttribute();
             return tweakTagsAttribute;
         }

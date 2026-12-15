@@ -18,8 +18,8 @@ public unsafe class ContentsFinderConfirmClassSwitch : Tweak {
         
         if (Common.GetUnitBase("ContentsFinderConfirm", out var unitBase)) {
             var node = unitBase->GetNodeById(40);
-            node->NodeFlags |= NodeFlags.RespondToMouse | NodeFlags.EmitsEvents | NodeFlags.HasCollision;
             if (node != null) {
+                node->NodeFlags |= NodeFlags.RespondToMouse | NodeFlags.EmitsEvents | NodeFlags.HasCollision;
                 simpleEvent.Add(unitBase, node, AtkEventType.MouseClick);
                 simpleEvent.Add(unitBase, node, AtkEventType.MouseOver);
                 simpleEvent.Add(unitBase, node, AtkEventType.MouseOut);

@@ -30,7 +30,7 @@
     </PropertyGroup>
     <PropertyGroup Label="Feature">
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-        <Version>1.10.12.0</Version>
+        <Version>1.10.12.6</Version>
     </PropertyGroup>
 	<PropertyGroup>
         <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
@@ -47,6 +47,10 @@
         <None Update="Decorations\**">
             <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
+    </ItemGroup>
+    <ItemGroup>
+      <EmbeddedResource Include="tweakBlacklist.txt" LogicalName="SimpleTweaksPlugin.tweakBlacklist.txt" />
+      <EmbeddedResource Include="Localization/zh-TW.json" LogicalName="SimpleTweaksPlugin.Localization.zh-TW.json" />
     </ItemGroup>
     <ItemGroup>
       <PackageReference Include="System.Numerics.Vectors" Version="4.6.0" />

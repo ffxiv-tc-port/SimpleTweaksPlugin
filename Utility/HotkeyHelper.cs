@@ -50,7 +50,7 @@ public static class HotkeyHelper {
         var identifier = name.Contains("###") ? $"{name.Split("###", 2)[1]}" : name;
         var strKeybind = string.Join("+", keys.Select(k => k.GetKeyName()));
 
-        ImGui.SetNextItemWidth(100 * ImGuiHelpers.GlobalScale);
+        ImGui.SetNextItemWidth(UiScale.Px(100));
 
         if (_settingKey == identifier) {
             if (ImGui.GetIO()

@@ -18,7 +18,8 @@ public unsafe class SimplifiedClassJobDisplay : TooltipTweaks.SubTweak {
     private Dictionary<string, ClassJob> abbrToClassJob = new();
     private Dictionary<string, (ClassJob, ClassJob)> replaceGroup = new();
 
-    private string TooltipClassJobNameDisplay(ClassJob cj) => Service.ClientState.ClientLanguage == ClientLanguage.Japanese ? cj.Name.ExtractText() : cj.Abbreviation.ExtractText();
+    // 同時是解析遊戲說明文字的鍵：日文與台服的職業類別欄寫全名、其他語言寫簡稱，兩邊必須一致。
+    private string TooltipClassJobNameDisplay(ClassJob cj) => Service.ClientState.ClientLanguage is ClientLanguage.Japanese or ClientLanguage.TraditionalChinese ? cj.Name.ExtractText() : cj.Abbreviation.ExtractText();
 
     protected override void Setup() {
         abbrToClassJob = Service.Data.Excel.GetSheet<ClassJob>()!.Where(cj => cj.ClassJobCategory.RowId != 0).ToDictionary(TooltipClassJobNameDisplay);

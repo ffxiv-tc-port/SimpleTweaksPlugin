@@ -104,7 +104,7 @@ public unsafe class ItemHotkeys : TooltipTweaks.SubTweak {
         }
 
         ImGui.SameLine();
-        if (ImGui.Checkbox("Hide From Tooltip", ref hotkey.Config.HideFromTooltip)) {
+        if (ImGui.Checkbox(Loc.T("Hide From Tooltip"), ref hotkey.Config.HideFromTooltip)) {
             hotkey.SaveConfig();
         }
 
@@ -115,14 +115,14 @@ public unsafe class ItemHotkeys : TooltipTweaks.SubTweak {
 
     protected void DrawConfig(ref bool hasChanged) {
         ImGui.Columns(2);
-        ImGui.SetColumnWidth(0, 180 * ImGui.GetIO().FontGlobalScale);
+        ImGui.SetColumnWidth(0, UiScale.Px(180));
         foreach (var h in Hotkeys) {
             DrawHotkeyConfig(h);
             ImGui.Separator();
         }
 
         ImGui.Columns();
-        ImGui.Dummy(new Vector2(5 * ImGui.GetIO().FontGlobalScale));
+        ImGui.Dummy(new Vector2(UiScale.Px(5)));
 
         hasChanged |= ImGui.Checkbox(LocString("NoHelpText", "Don't show hotkey help on Tooltip"), ref Config.HideHotkeysOnTooltip);
     }

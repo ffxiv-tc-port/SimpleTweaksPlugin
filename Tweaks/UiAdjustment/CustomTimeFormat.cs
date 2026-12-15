@@ -99,7 +99,7 @@ public unsafe class CustomTimeFormat : UiAdjustments.SubTweak {
 
         hasChanged |= ImGui.Checkbox($"###enable{name}", ref enabled);
         ImGui.SameLine();
-        ImGui.SetNextItemWidth(120);
+        ImGui.SetNextItemWidth(UiScale.Px(120));
         hasChanged |= ImGui.InputText(name + "##formatEditInput", ref format, 50);
 
         ImGui.SameLine();
@@ -107,10 +107,10 @@ public unsafe class CustomTimeFormat : UiAdjustments.SubTweak {
         ImGui.SetCursorPosX(maxX);
         try {
             var preview = $"{example.DateTime.ToString(format)}";
-            ImGui.SetNextItemWidth(120);
+            ImGui.SetNextItemWidth(UiScale.Px(120));
             ImGui.InputText($"###preview{name}", ref preview, 50, ImGuiInputTextFlags.ReadOnly);
         } catch {
-            ImGui.Text("Format Invalid");
+            ImGui.Text(Loc.T("Format Invalid"));
         }
     }
 
@@ -245,7 +245,7 @@ public unsafe class CustomTimeFormat : UiAdjustments.SubTweak {
                 }
             }
         } catch {
-            timeSeString.Payloads.Add(new TextPayload("Invalid Time Format"));
+            timeSeString.Payloads.Add(new TextPayload(Loc.T("Invalid Time Format")));
         }
 
         if (timeSeString.Payloads.Count > 0) {

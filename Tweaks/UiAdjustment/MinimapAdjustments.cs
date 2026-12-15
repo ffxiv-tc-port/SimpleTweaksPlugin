@@ -32,31 +32,31 @@ public unsafe class MinimapAdjustments : UiAdjustments.SubTweak {
     public Configs Config { get; private set; }
 
     protected void DrawConfig(ref bool hasChanged) {
-        hasChanged |= ImGui.Checkbox("Hide Coordinates", ref Config.HideCoordinates);
+        hasChanged |= ImGui.Checkbox(Loc.T("Hide Coordinates"), ref Config.HideCoordinates);
         if (!Config.HideCoordinates) {
             ImGui.SameLine();
-            ImGui.SetNextItemWidth(300);
+            ImGui.SetNextItemWidth(UiScale.Px(300));
             hasChanged |= ImGui.DragFloat2("Position##CoordinatePosition", ref Config.CoordinatesPosition, 0.1f);
             if (ImGui.IsItemHovered()) {
-                ImGui.SetTooltip("CTRL+Click to set exact value.");
+                ImGui.SetTooltip(Loc.T("CTRL+Click to set exact value."));
             }
         }
 
-        hasChanged |= ImGui.Checkbox("Hide Compass Lock", ref Config.HideCompassLock);
-        hasChanged |= ImGui.Checkbox("Hide Compass Directions", ref Config.HideCompassDirections);
-        hasChanged |= ImGui.Checkbox("Hide Zoom Buttons", ref Config.HideZoom);
-        hasChanged |= ImGui.Checkbox("Hide Sun", ref Config.HideSun);
-        hasChanged |= ImGui.Checkbox("Hide Weather", ref Config.HideWeather);
+        hasChanged |= ImGui.Checkbox(Loc.T("Hide Compass Lock"), ref Config.HideCompassLock);
+        hasChanged |= ImGui.Checkbox(Loc.T("Hide Compass Directions"), ref Config.HideCompassDirections);
+        hasChanged |= ImGui.Checkbox(Loc.T("Hide Zoom Buttons"), ref Config.HideZoom);
+        hasChanged |= ImGui.Checkbox(Loc.T("Hide Sun"), ref Config.HideSun);
+        hasChanged |= ImGui.Checkbox(Loc.T("Hide Weather"), ref Config.HideWeather);
         if (!Config.HideWeather) {
             ImGui.SameLine();
-            ImGui.SetNextItemWidth(150);
+            ImGui.SetNextItemWidth(UiScale.Px(150));
             hasChanged |= ImGui.SliderAngle("Position##weatherPosition", ref Config.WeatherPosition, 0, 360);
         }
 
-        hasChanged |= ImGui.Checkbox("Clean Border", ref Config.CleanBorder);
+        hasChanged |= ImGui.Checkbox(Loc.T("Clean Border"), ref Config.CleanBorder);
         if (Config.CleanBorder) {
             ImGui.SameLine();
-            hasChanged |= ImGui.Checkbox("No Border", ref Config.NoBorder);
+            hasChanged |= ImGui.Checkbox(Loc.T("No Border"), ref Config.NoBorder);
         }
 
         if (hasChanged) Update(true);
@@ -117,11 +117,11 @@ public unsafe class MinimapAdjustments : UiAdjustments.SubTweak {
 
         if (unitBase->UldManager.NodeListCount < 19) return;
 
-        var sunImage = unitBase->UldManager.NodeList[4];
+        var sunImage = unitBase->GetImageNodeById(16);
         if (enabled && Config.HideSun) sunImage->ToggleVisibility(false);
         else sunImage->ToggleVisibility(true);
 
-        var weatherIcon = unitBase->UldManager.NodeList[6];
+        var weatherIcon = unitBase->GetComponentNodeById(14);
         if (enabled && Config.HideWeather) weatherIcon->ToggleVisibility(false);
         else weatherIcon->ToggleVisibility(true);
 
@@ -135,21 +135,21 @@ public unsafe class MinimapAdjustments : UiAdjustments.SubTweak {
             UiHelper.SetPosition(weatherIcon, 158, 24);
         }
 
-        var standardBorderImage = unitBase->UldManager.NodeList[5];
+        var standardBorderImage = unitBase->GetImageNodeById(15);
         if (enabled && Config.CleanBorder && Config.NoBorder) standardBorderImage->ToggleVisibility(false);
         else standardBorderImage->ToggleVisibility(true);
 
-        var fancyBorderImage = unitBase->UldManager.NodeList[8];
+        var fancyBorderImage = unitBase->GetImageNodeById(13);
         if (enabled && Config.CleanBorder) fancyBorderImage->ToggleVisibility(false);
         else fancyBorderImage->ToggleVisibility(true);
 
-        for (var i = 9; i < 13; i++) {
-            var directionIcon = unitBase->UldManager.NodeList[i];
+        for (uint i = 9; i < 13; i++) {
+            var directionIcon = unitBase->GetImageNodeById(i);
             if (enabled && Config.HideCompassDirections) directionIcon->ToggleVisibility(false);
             else directionIcon->ToggleVisibility(true);
         }
 
-        var coordinateDisplay = unitBase->UldManager.NodeList[13];
+        var coordinateDisplay = unitBase->GetNodeById(5);
         if (enabled && Config.HideCoordinates) coordinateDisplay->ToggleVisibility(false);
         else coordinateDisplay->ToggleVisibility(true);
         if (enabled) {
@@ -158,12 +158,12 @@ public unsafe class MinimapAdjustments : UiAdjustments.SubTweak {
             coordinateDisplay->SetPositionFloat(44, 194);
         }
 
-        var compassLockButton = unitBase->UldManager.NodeList[16];
+        var compassLockButton = unitBase->GetComponentNodeById(4);
         if (enabled && Config.HideCompassLock) compassLockButton->ToggleVisibility(false);
         else compassLockButton->ToggleVisibility(true);
 
-        for (var i = 17; i < 19; i++) {
-            var zoomButton = unitBase->UldManager.NodeList[i];
+        for (uint i = 2; i < 4; i++) {
+            var zoomButton = unitBase->GetComponentNodeById(i);
             if (enabled && Config.HideZoom) zoomButton->ToggleVisibility(false);
             else zoomButton->ToggleVisibility(true);
         }

@@ -45,6 +45,7 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
     public Dictionary<string, string> CustomizedCommands = new();
     public Dictionary<string, List<string>> DisabledCommandAlias = new();
 
+    // Ko-fi 按鈕已移除，不再有作用；保留欄位讓舊設定檔照常讀寫。
     public bool HideKofi;
     public bool ShowExperimentalTweaks;
     public bool? DisableAutoOpen = null;
@@ -72,14 +73,28 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
     public bool AutoOpenChangelog;
     public bool DisableChangelogNotification;
 
+    // AnalyticsOptOut／MetricsIdentifier 只為舊設定檔相容而保留；本 fork 不上報任何統計。
     public string MetricsIdentifier;
     
     public DecorationType FestiveDecorationType = DecorationType.Auto;
     
     public void Init(SimpleTweaksPlugin plugin) {
         this.plugin = plugin;
+        FillNullCollections();
         Update();
         HiddenTweaks.RemoveAll(t => EnabledTweaks.Contains(t));
+    }
+
+    // 設定檔裡明寫 null 的集合在這裡補成空的；插件其他地方直接用，不判空。
+    private void FillNullCollections() {
+        EnabledTweaks ??= new();
+        HiddenTweaks ??= new();
+        CustomTweakProviders ??= new();
+        BlacklistedTweaks ??= new();
+        HiddenCategories ??= new();
+        CustomizedCommands ??= new();
+        DisabledCommandAlias ??= new();
+        LanguageUpdates ??= new();
     }
 
     private void Update() {
@@ -314,7 +329,7 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
         }
         
         if (_allTweaks == null || _tweakCategories == null) { 
-            ImGui.TextColored(ImGuiColors.DalamudRed, "The tweak list failed to load. Please report this.");
+            ImGui.TextColored(ImGuiColors.DalamudRed, Loc.T("The tweak list failed to load. Please report this."));
             return;
         }
         
@@ -326,9 +341,9 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
         
         var changed = false;
 
-        var showbutton = plugin.ErrorList.Count != 0 || Changelog.HasNewChangelog || !HideKofi;
-        var buttonText = plugin.ErrorList.Count > 0 ? $"{plugin.ErrorList.Count} Errors Detected" : Changelog.HasNewChangelog ? "New Changelog Available" : "Support on Ko-fi";
-        var buttonColor = (uint) (plugin.ErrorList.Count > 0 ? 0x000000FF : Changelog.HasNewChangelog ? 0x0011AA05 : 0x005E5BFF);
+        var showbutton = plugin.ErrorList.Count != 0 || Changelog.HasNewChangelog;
+        var buttonText = plugin.ErrorList.Count > 0 ? Loc.T("{0} Errors Detected", plugin.ErrorList.Count) : Loc.T("New Changelog Available");
+        var buttonColor = (uint) (plugin.ErrorList.Count > 0 ? 0x000000FF : 0x0011AA05);
             
         if (showbutton) {
             ImGui.SetNextItemWidth(-(ImGui.CalcTextSize(buttonText).X + ImGui.GetStyle().FramePadding.X * 2 + ImGui.GetStyle().ItemSpacing.X));
@@ -336,7 +351,7 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
             ImGui.SetNextItemWidth(-1);
         }
             
-        ImGui.InputTextWithHint("###tweakSearchInput", "Search...", ref searchInput, 100);
+        ImGui.InputTextWithHint("###tweakSearchInput", Loc.T("Search..."), ref searchInput, 100);
 
         if (showbutton) {
             ImGui.SameLine();
@@ -345,9 +360,7 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
             ImGui.PushStyleColor(ImGuiCol.ButtonHovered, 0xAA000000 | buttonColor);
 
             if (ImGui.Button(buttonText, new Vector2(-1, ImGui.GetItemRectSize().Y))) {
-                if (plugin.ErrorList.Count == 0 && !Changelog.HasNewChangelog) {
-                    Common.OpenBrowser("https://ko-fi.com/Caraxi");
-                } else if (Changelog.HasNewChangelog) {
+                if (Changelog.HasNewChangelog) {
                     plugin.ChangelogWindow.IsOpen = true;
                 } else  {
                     plugin.ShowErrorWindow = true;
@@ -460,20 +473,6 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
                 if (ImGui.BeginTabItem(Loc.Localize("General Options / TabHeader", "General Options") + $"###generalOptionsTab")) {
                     ImGui.BeginChild($"generalOptions-scroll", new Vector2(-1, -1));
 
-                    if (ImGui.Checkbox(Loc.Localize("General Options / Analytics Opt Out", "Opt out of metrics"), ref AnalyticsOptOut)) Save();
-                    
-                    #if DEBUG
-                    ImGui.SameLine();
-                    if (ImGui.Button("Report Metrics")) {
-                        MetricsService.ReportMetrics();
-                    }
-                    #endif
-                    
-                    
-                    ImGui.SameLine();
-                    ImGuiComponents.HelpMarker("Simple tweaks collects a list of enabled tweaks to give me an idea of which tweaks are being used. You can choose to opt out of this data collection and no information will be sent. No identifying information will be collected in any way.");
-
-                    ImGui.Separator();
 
                     if (ImGui.CollapsingHeader(Loc.Localize("General Options / Visible Category Tabs", "Visible Category Tabs") + $" ({tweakCategories.Count + (ShowAllTweaksTab ? 1 : 0) + (ShowEnabledTweaksTab ? 1 : 0)})###visibleCategoryTabs") ) {
                         ImGui.Indent();
@@ -519,7 +518,7 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
                     }
                     ImGui.Separator();
 
-                    if (ImGui.CollapsingHeader("Tweak List Display Options", ImGuiTreeNodeFlags.DefaultOpen)) {
+                    if (ImGui.CollapsingHeader(Loc.T("Tweak List Display Options") + "###tweakListDisplayOptions", ImGuiTreeNodeFlags.DefaultOpen)) {
                         ImGui.Indent();
                         if (ImGui.Checkbox(Loc.Localize("General Options / Show Experimental Tweaks", "Show Experimental Tweaks."), ref ShowExperimentalTweaks)) Save();
                         ImGui.Separator();
@@ -529,7 +528,7 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
                         ImGui.Separator();
                         if (ImGui.Checkbox(Loc.Localize("General Options / Show Tweak IDs", "Show tweak IDs."), ref ShowTweakIDs)) Save();
                         ImGui.Separator();
-                        ImGui.SetNextItemWidth(150 * ImGuiHelpers.GlobalScale);
+                        ImGui.SetNextItemWidth(UiScale.Px(150));
                         if (ImGui.BeginCombo(Loc.Localize("General Options / Festive Decorations", "Festive Decorations"), $"{FestiveDecorationType}")) {
                             foreach (var v in Enum.GetValues<DecorationType>().OrderBy(v => (int)v)) {
                                 if (ImGui.Selectable($"{v}", FestiveDecorationType == v)) {
@@ -540,9 +539,6 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
                             
                             ImGui.EndCombo();
                         }
-                        
-                        ImGui.Separator();
-                        if (ImGui.Checkbox(Loc.Localize("General Options / Hide KoFi", "Hide Ko-fi link."), ref HideKofi)) Save();
                         ImGui.Unindent();
                     }
                     ImGui.Separator();
@@ -558,11 +554,11 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
                     }
                     ImGui.Separator();
 #endif
-                    if (ImGui.Button("Open Changelog")) {
+                    if (ImGui.Button(Loc.T("Open Changelog") + "###openChangelogButton")) {
                         plugin.ChangelogWindow.IsOpen = true;
                     }
                     ImGui.SameLine();
-                    if (ImGui.CollapsingHeader("Changelog Options", ImGuiTreeNodeFlags.DefaultOpen)) {
+                    if (ImGui.CollapsingHeader(Loc.T("Changelog Options") + "###changelogOptions", ImGuiTreeNodeFlags.DefaultOpen)) {
                         ImGui.Indent();
                         if (ImGui.Checkbox(Loc.Localize("General Options / Auto Open Changelog", "Open New Changelogs Automatically"), ref AutoOpenChangelog)) Save();
                         ImGui.Separator();
@@ -573,7 +569,7 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
                     ImGui.Separator();
 
 
-                    if (ImGui.CollapsingHeader("Language & Localization", ImGuiTreeNodeFlags.DefaultOpen)) {
+                    if (ImGui.CollapsingHeader(Loc.T("Language & Localization") + "###languageAndLocalization", ImGuiTreeNodeFlags.DefaultOpen)) {
                         ImGui.Indent();
                         
                         if (Loc.DownloadError != null) {
@@ -581,13 +577,19 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
                         }
 
                         if (Loc.LoadingTranslations) {
-                            ImGui.Text("Downloading Translations...");
+                            ImGui.Text(Loc.T("Downloading Translations..."));
                         } else {
-                            ImGui.SetNextItemWidth(130);
+                            ImGui.SetNextItemWidth(UiScale.Px(130));
                             if (ImGui.BeginCombo(Loc.Localize("General Options / Language", "Language"), plugin.PluginConfig.Language)) {
 
                                 if (ImGui.Selectable("en", Language == "en")) {
                                     Language = "en";
+                                    plugin.SetupLocalization();
+                                    Save();
+                                }
+
+                                if (ImGui.Selectable(Loc.BuiltInLanguage + "##builtInLanguageSelection", Language == Loc.BuiltInLanguage)) {
+                                    Language = Loc.BuiltInLanguage;
                                     plugin.SetupLocalization();
                                     Save();
                                 }
@@ -614,18 +616,21 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
                                 ImGui.EndCombo();
                             }
 
-                            ImGui.SameLine();
+                            // 內建繁中只讀內嵌資源，下載的翻譯用不到，不必連到第三方翻譯站。
+                            if (Language != Loc.BuiltInLanguage) {
+                                ImGui.SameLine();
 
-                            if (ImGui.SmallButton("Update Translations")) {
+                                if (ImGui.SmallButton(Loc.T("Update Translations") + "###updateTranslationsButton")) {
 #if DEBUG
-                                if (ImGui.GetIO().KeyAlt) {
-                                    LanguageUpdates.Clear();
-                                } else {
+                                    if (ImGui.GetIO().KeyAlt) {
+                                        LanguageUpdates.Clear();
+                                    } else {
 #endif
-                                Loc.UpdateTranslations(ImGui.GetIO().KeyShift);
+                                    Loc.UpdateTranslations(ImGui.GetIO().KeyShift);
 #if DEBUG           
-                                }
+                                    }
 #endif
+                                }
                             }
 
 #if DEBUG
@@ -661,7 +666,7 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
 
                         ImGui.Separator();
 
-                        ImGui.SetNextItemWidth(130);
+                        ImGui.SetNextItemWidth(UiScale.Px(130));
                         if (ImGui.BeginCombo(Loc.Localize("General Options / Formatting Culture", "Formatting Culture"), plugin.Culture.Name)) {
 
                             var cultures = CultureInfo.GetCultures(CultureTypes.AllCultures);
@@ -677,7 +682,7 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
                             ImGui.EndCombo();
                         }
                         ImGui.SameLine();
-                        ImGui.TextDisabled("Changes number formatting, not all tweaks support this.");
+                        ImGui.TextDisabled(Loc.T("Changes number formatting, not all tweaks support this."));
                         ImGui.Unindent();
                     }
                     
@@ -688,10 +693,10 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
 
                     var toggleableTweakManagers = plugin.Tweaks.Where(t => t is SubTweakManager { AlwaysEnabled: false }).Cast<SubTweakManager>().ToList();
                     if (toggleableTweakManagers.Count > 0) {
-                        if (ImGui.CollapsingHeader($"Tweak Managers ({toggleableTweakManagers.Count(stm => stm.Enabled)}/{toggleableTweakManagers.Count} Enabled)###toggleableTweakManagers")) {
+                        if (ImGui.CollapsingHeader($"{Loc.T("Tweak Managers ({0}/{1} Enabled)", toggleableTweakManagers.Count(stm => stm.Enabled), toggleableTweakManagers.Count)}###toggleableTweakManagers")) {
                             
                             ImGui.Indent();
-                            ImGuiExt.TextWrappedDisabled("Tweak managers contain additional tweaks. If the manager is disabled all tweaks it contains will also be disabled until the manager is enabled again.");
+                            ImGuiExt.TextWrappedDisabled(Loc.T("Tweak managers contain additional tweaks. If the manager is disabled all tweaks it contains will also be disabled until the manager is enabled again."));
                             ImGui.Separator();
                             
                             foreach (var t in plugin.Tweaks.Where(t => t is SubTweakManager).Cast<SubTweakManager>()) {
@@ -721,7 +726,7 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
                                     Save();
                                 }
                                 ImGui.SameLine();
-                                ImGui.TreeNodeEx($"Enable Tweak Manager: {t.LocalizedName}", ImGuiTreeNodeFlags.Bullet | ImGuiTreeNodeFlags.NoTreePushOnOpen);
+                                ImGui.TreeNodeEx(Loc.T("Enable Tweak Manager: {0}", t.LocalizedName), ImGuiTreeNodeFlags.Bullet | ImGuiTreeNodeFlags.NoTreePushOnOpen);
                                 ImGui.Separator();
                             }
                             
@@ -734,14 +739,14 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
                     
 
                     if (HiddenTweaks.Count > 0) {
-                        if (ImGui.CollapsingHeader($"Hidden Tweaks ({HiddenTweaks.Count})###hiddenTweaks")) {
+                        if (ImGui.CollapsingHeader($"{Loc.T("Hidden Tweaks ({0})", HiddenTweaks.Count)}###hiddenTweaks")) {
                             ImGui.Indent();
                             string removeKey = null;
                             foreach (var hidden in HiddenTweaks) {
                                 var tweak = plugin.GetTweakById(hidden);
                                 if (tweak == null) continue;
                                 if (tweak is IDisabledTweak) ImGui.PushStyleColor(ImGuiCol.Text, ImGuiColors.DalamudGrey);
-                                if (ImGui.Button($"S##unhideTweak_{tweak.Key}", new Vector2(23) * ImGui.GetIO().FontGlobalScale)) {
+                                if (ImGui.Button($"S##unhideTweak_{tweak.Key}", UiScale.Px(23, 23))) {
                                     removeKey = hidden;
                                 }
                                 if (ImGui.IsItemHovered()) {
@@ -769,9 +774,9 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
 
                     if (CustomTweakProviders.Count > 0 || ShowExperimentalTweaks) {
 
-                        if (ImGui.CollapsingHeader($"Tweak Providers ({CustomTweakProviders.Count(p => p.Enabled)}/{CustomTweakProviders.Count} Enabled)###tweakProviders")) {
+                        if (ImGui.CollapsingHeader($"{Loc.T("Tweak Providers ({0}/{1} Enabled)", CustomTweakProviders.Count(p => p.Enabled), CustomTweakProviders.Count)}###tweakProviders")) {
                             ImGui.Indent();
-                            ImGuiExt.TextWrappedDisabled("Tweak providers allow for loading tweaks from other sources. Only use providers created by someone you trust.");
+                            ImGuiExt.TextWrappedDisabled(Loc.T("Tweak providers allow for loading tweaks from other sources. Only use providers created by someone you trust."));
                             CustomTweakProviderConfig? deleteCustomProvider = null;
                             for (var i = 0; i < CustomTweakProviders.Count; i++) {
                                 if (ImGui.Button($"X##deleteCustomProvider_{i}")) {
@@ -838,7 +843,7 @@ public partial class SimpleTweaksPluginConfig : IPluginConfiguration {
                             }
 
                             ImGui.SameLine();
-                            ImGui.InputTextWithHint("##addCustomProviderInput", "File path to tweak provider DLL", ref addCustomProviderInput, 500);
+                            ImGui.InputTextWithHint("##addCustomProviderInput", Loc.T("File path to tweak provider DLL"), ref addCustomProviderInput, 500);
                             ImGui.Unindent();
                         }
                     }

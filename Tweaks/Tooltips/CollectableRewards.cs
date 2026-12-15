@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using Dalamud.Game;
 using Dalamud.Game.Text.SeStringHandling;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
@@ -80,7 +81,7 @@ public class CollectableRewards : TooltipTweaks.SubTweak {
             .ToDictionary(job => job.DohDolJobIndex, job => job.ExpArrayIndex);
 
         jobShortName = Service.Data.Excel.GetSheet<ClassJob>()!.Where(job => job.DohDolJobIndex >= 0)
-            .Select(job => job.Abbreviation.ToString())
+            .Select(job => Service.ClientState.ClientLanguage == ClientLanguage.TraditionalChinese ? job.Name.ToString() : job.Abbreviation.ToString())
             .ToList();
 
         Dictionary<uint, (sbyte, string)> rowToJobInfo = new();
